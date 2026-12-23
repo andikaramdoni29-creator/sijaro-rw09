@@ -1,283 +1,491 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SI JARO | Sistem Informasi Kejaroan</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Firebase SDK (Compat) untuk Database Online Firestore -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyA4XvKMSS-yDdMVuhANhdLpWEWcCx7vAkM",
-    authDomain: "sijaro-rw09.firebaseapp.com",
-    projectId: "sijaro-rw09",
-    storageBucket: "sijaro-rw09.firebasestorage.app",
-    messagingSenderId: "177852752828",
-    appId: "1:177852752828:web:d1d00f0d46bc409d7741b9",
-    measurementId: "G-QP23G1W95H"
-  };
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI JARO | Sistem Informasi Kejaroan</title>
 
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
-const db = firebase.firestore();
-</script> 
-<script> 
-    tailwind.config = { 
-        theme: {
-                extend: {}
-            }
-        };
-    </script>
-    <style>
-        body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes popUp {
-            from { opacity: 0; transform: scale(0.94) translateY(8px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-7px); }
-            40%, 80% { transform: translateX(7px); }
-        }
-        .animate-fade-in { animation: fadeInUp 0.28s ease-out; }
-        .animate-pop-up { animation: popUp 0.22s ease-out; }
-        .animate-shake { animation: shake 0.35s ease-in-out; }
-        .pill-btn {
-            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .pill-btn:hover {
-            transform: translateY(-3px) scale(1.015);
-            box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.28);
-        }
-        .kpi-card {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .kpi-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.14);
-        }
-        @media print {
-            .no-print { display: none !important; }
-            .print-only { display: block !important; }
-            body { background: #fff !important; }
-        }
-        .print-only { display: none; }
-    </style>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {}
+      }
+    };
+  </script>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4XvKMSS-yDdMVuhANhdLpWEWcCx7vAkM",
+      authDomain: "sijaro-rw09.firebaseapp.com",
+      projectId: "sijaro-rw09",
+      storageBucket: "sijaro-rw09.firebasestorage.app",
+      messagingSenderId: "177852752828",
+      appId: "1:177852752828:web:d1d00f0d46bc409d7741b9",
+      measurementId: "G-QP23G1W95H"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-br from-sky-50 via-indigo-50/60 to-emerald-50/70 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- ==================== 1. HALAMAN LOGIN ADMIN (OVERLAY) ==================== -->
-    <div id="login-screen" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-indigo-900 via-violet-800 to-emerald-700 overflow-y-auto no-print">
-        <div class="fixed -top-24 -left-24 w-72 h-72 rounded-full bg-cyan-400/25 blur-3xl pointer-events-none"></div>
-        <div class="fixed -bottom-24 -right-24 w-80 h-80 rounded-full bg-pink-400/25 blur-3xl pointer-events-none"></div>
-
-        <div id="login-card" class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/40 p-7 sm:p-9 animate-pop-up">
-            <button type="button" onclick="closeAdminLogin()" class="absolute top-4 left-4 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali
-            </button>
-            <div class="flex flex-col items-center text-center mb-7 pt-5">
-                <!-- Logo SVG SI JARO -->
-                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 p-4 shadow-xl mb-4 flex items-center justify-center">
-                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo SI JARO">
-                        <path d="M10 29L32 11L54 29" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M18 28V47C18 49.2091 19.7909 51 22 51H42C44.2091 51 46 49.2091 46 47V28" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="32" cy="34" r="5" fill="#67E8F9"/>
-                        <path d="M24.5 46.5C24.5 42.634 27.8579 39.5 32 39.5C36.1421 39.5 39.5 42.634 39.5 46.5" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h2 class="text-2xl font-extrabold bg-gradient-to-r from-indigo-700 via-violet-700 to-emerald-600 bg-clip-text text-transparent tracking-tight">SI JARO</h2>
-                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">Login Admin Utama • KAMPUNG KAREHKEL RW 09</p>
-            </div>
-
-            <div id="login-error" class="hidden mb-4 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                <span>Nama atau password salah!</span>
-            </div>
-
-            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama / Username</label>
-                    <div class="relative">
-                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan nama admin" class="w-full pl-10 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Password</label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full pl-10 pr-11 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition">
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-violet-600 transition" aria-label="Tampilkan atau sembunyikan password">
-                            <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-emerald-500 hover:from-indigo-700 hover:via-violet-700 hover:to-emerald-600 text-white text-sm font-extrabold shadow-lg transition flex items-center justify-center gap-2">
-                    <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Mode Admin
-                </button>
-            </form>
+  <!-- 1. MODAL LOGIN ADMIN -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-100 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Masuk Admin</h2>
+          <p class="text-xs text-slate-500">Kampung Karehkel • RW 09</p>
         </div>
+        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Admin</label>
+          <input id="login-username" type="text" required autocomplete="username"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-600"></p>
+        <button type="submit"
+          class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          Masuk ke Panel Admin
+        </button>
+      </form>
     </div>
+  </div>
 
-    <!-- ==================== 2. APLIKASI UTAMA SI JARO ==================== -->
-    <div id="app-shell" class="flex-1 flex flex-col min-h-screen">
-        <!-- Header Gradasi -->
-        <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-900 via-violet-800 to-emerald-700 text-white shadow-lg no-print">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-                <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
-                        <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo SI JARO">
-                            <path d="M10 29L32 11L54 29" stroke="#1e1b4b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M18 28V47C18 49.2091 19.7909 51 22 51H42C44.2091 51 46 49.2091 46 47V28" stroke="#1e1b4b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="32" cy="34" r="5" fill="#1e1b4b"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="font-extrabold text-base leading-tight tracking-tight">SI JARO</h1>
-                        <div class="flex items-center gap-2">
-                            <p id="header-wilayah-label" class="text-[11px] text-cyan-200 leading-tight truncate max-w-[130px] sm:max-w-none">KAMPUNG KAREHKEL</p>
-                            <span id="db-status-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-amber-200 whitespace-nowrap" title="Status Koneksi Database">
-                                <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-                                <span id="db-status-text">Lokal (Offline)</span>
-                            </span>
-                        </div>
-                    </div>
-                </button>
-
-                <!-- Area Kanan Header -->
-                <div class="flex items-center gap-2 sm:gap-2.5">
-                    <!-- Belum Login: Tombol Masuk Admin -->
-                    <div id="guest-header-controls" class="flex items-center gap-2">
-                        <button onclick="openAdminLogin()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-indigo-800 hover:bg-indigo-50 text-xs font-extrabold shadow-sm transition">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i> Masuk Admin
-                        </button>
-                    </div>
-
-                    <!-- Sudah Login: Pengaturan, Badge Admin, Keluar -->
-                    <div id="admin-header-controls" class="hidden flex items-center gap-2">
-                        <button onclick="switchTab('pengaturan')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition" title="Pengaturan Wilayah">
-                            <i data-lucide="settings" class="w-4 h-4"></i>
-                            <span class="hidden md:inline">Pengaturan</span>
-                        </button>
-                        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 text-xs font-bold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
-                            <span id="header-admin-badge">Madheri (Admin)</span>
-                        </div>
-                        <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/90 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">Keluar</span>
-                        </button>
-                    </div>
-                </div>
+  <!-- 2. APLIKASI UTAMA SI JARO -->
+  <div id="app-shell" class="flex-1 flex flex-col min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-800 text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="switchTab('home')" class="flex items-center gap-3 text-left">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-400 text-slate-900 flex items-center justify-center font-extrabold shadow">
+              <i data-lucide="home" class="w-5 h-5"></i>
             </div>
-        </header>
-
-        <!-- Kop Laporan Resmi (Hanya muncul saat cetak) -->
-        <div class="print-only text-center border-b-2 border-slate-900 pb-4 mb-6">
-            <p class="text-xs uppercase tracking-widest font-semibold">Pemerintah Kabupaten <span id="print-kabupaten">Bogor</span></p>
-            <p class="text-xs uppercase tracking-wider">Kecamatan <span id="print-kecamatan">Rumpin</span> • Desa <span id="print-desa">Kertajaya</span></p>
-            <h2 class="text-xl font-extrabold uppercase mt-1" id="print-dusun">KAMPUNG KAREHKEL</h2>
-            <p class="text-xs font-semibold">RW 09 • RT 01 & RT 02</p>
-            <p class="text-xs mt-1">Dicetak tanggal: <span id="print-tanggal"></span> • Penanggung Jawab: <span id="print-jaro">Madheri</span></p>
+            <div>
+              <h1 class="font-extrabold text-base leading-tight tracking-tight">SI JARO</h1>
+              <div class="flex items-center gap-2">
+                <p id="header-wilayah-label" class="text-[11px] text-indigo-100">KAMPUNG KAREHKEL</p>
+                <span id="db-status-badge"
+                  class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-100 text-amber-800 border-amber-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                  <span id="db-status-text">Lokal (Offline)</span>
+                </span>
+              </div>
+            </div>
+          </button>
         </div>
 
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <nav class="hidden md:flex items-center gap-1.5">
+          <button type="button" data-tab-btn="home" onclick="switchTab('home', this)"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25">Beranda</button>
+          <button type="button" data-tab-btn="warga" onclick="switchTab('warga', this)"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-white/15">Warga</button>
+          <button type="button" data-tab-btn="iuran" onclick="switchTab('iuran', this)"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-white/15">Kas Iuran</button>
+          <button type="button" data-tab-btn="telur" onclick="switchTab('telur', this)"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-white/15">Bantuan Telur</button>
+          <button type="button" data-tab-btn="keluhan" onclick="switchTab('keluhan', this)"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-white/15">Keluhan</button>
+        </nav>
 
-            <!-- ===== BERANDA / MENU UTAMA ===== -->
-            <section id="tab-home" class="app-section space-y-7 animate-fade-in">
-                <!-- Banner Ilustrasi SVG Dashboard -->
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-700 via-violet-700 to-emerald-600 text-white shadow-xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div class="relative z-10 text-center flex-1">
-                        <p class="text-base sm:text-lg font-semibold text-indigo-100">Selamat Datang di</p>
-                        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">SI JARO</h2>
-                        <p id="home-wilayah-subtitle" class="text-xs sm:text-sm font-bold text-cyan-200 tracking-wide mt-1.5 leading-snug">
-                            <span class="block">KAMPUNG KAREHKEL - RT 01/02</span>
-                            <span class="block">RW 09</span>
-                        </p>
-                    </div>
-                    <!-- Ilustrasi Vektor SVG -->
-                    <svg viewBox="0 0 260 120" class="w-56 sm:w-64 h-auto shrink-0 drop-shadow-lg relative z-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <rect x="8" y="88" width="244" height="10" rx="5" fill="#6EE7B7" fill-opacity="0.45"/>
-                        <path d="M28 88V52L58 30L88 52V88H28Z" fill="#FFFFFF" fill-opacity="0.92"/>
-                        <rect x="50" y="64" width="16" height="24" rx="3" fill="#4F46E5"/>
-                        <path d="M100 88V44L138 18L176 44V88H100Z" fill="#E0E7FF"/>
-                        <rect x="128" y="58" width="20" height="30" rx="4" fill="#7C3AED"/>
-                        <circle cx="138" cy="40" r="7" fill="#10B981"/>
-                        <path d="M188 88V58L212 40L236 58V88H188Z" fill="#CCFBF1"/>
-                        <rect x="206" y="68" width="12" height="20" rx="2" fill="#0F766E"/>
-                        <circle cx="38" cy="24" r="10" fill="#FDE047" fill-opacity="0.9"/>
-                    </svg>
-                    <div class="absolute -right-12 -bottom-12 w-52 h-52 rounded-full bg-cyan-400/20 blur-2xl"></div>
-                    <span class="absolute bottom-3 right-5 z-10 text-[11px] font-semibold text-white/75 tracking-wide">by Diks</span>
-                </div>
+        <div class="flex items-center gap-2">
+          <span id="admin-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-400/20 text-emerald-100 border border-emerald-300/40">
+            Admin: Madheri
+          </span>
+          <button id="admin-auth-btn" type="button" onclick="openLoginModal()"
+            class="px-3.5 py-2 rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 text-xs font-extrabold">
+            Masuk Admin
+          </button>
+        </div>
+      </div>
+    </header>
 
-                <!-- Kotak Informasi / Pengumuman dari Admin -->
-                <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 rounded-3xl p-4 sm:p-5 border border-amber-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0 mt-0.5">
-                            <i data-lucide="megaphone" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Informasi dari Admin</span>
-                                <span id="home-info-tanggal" class="text-[11px] font-semibold text-amber-700/80 bg-amber-200/60 px-2 py-0.5 rounded-full">Terbaru</span>
-                            </div>
-                            <p id="home-info-teks" class="text-xs sm:text-sm font-medium text-slate-800 mt-1 leading-relaxed">
-                                Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan bantuan telur secara berkala.
-                            </p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="openEditInfoModal()" class="admin-only hidden self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition shrink-0">
-                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Info
-                    </button>
-                </div>
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Banner Selamat Datang -->
+      <section class="rounded-3xl bg-gradient-to-br from-indigo-900 via-blue-800 to-indigo-700 text-white p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-2">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/15">
+            KAMPUNG KAREHKEL • RT 01/02 RW 09
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang di SI JARO</h2>
+          <p class="text-sm text-indigo-100 max-w-xl">
+            Sistem Informasi Kejaroan untuk pendataan warga, kas iuran, bantuan telur, dan tiket keluhan secara transparan.
+          </p>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-2xl p-4 text-xs space-y-1 min-w-[220px]">
+          <p class="font-bold text-amber-200">INFORMASI DARI ADMIN</p>
+          <p id="pengumuman-text" class="text-indigo-50 leading-relaxed">
+            Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan bantuan telur secara berkala.
+          </p>
+        </div>
+      </section>
 
-                <!-- Kartu KPI Ringkasan -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="kpi-card bg-white rounded-3xl p-5 border border-white shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500">Total Penduduk</span>
-                            <span class="w-9 h-9 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
-                        </div>
-                        <p id="kpi-total-penduduk" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
-                        <p class="text-[11px] text-indigo-600 font-semibold mt-0.5"><span id="kpi-total-kk">0</span> Kartu Keluarga</p>
-                    </div>
-                    <div class="kpi-card bg-white rounded-3xl p-5 border border-white shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500">Kas Iuran Terkumpul</span>
-                            <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-                        </div>
-                        <p id="kpi-total-iuran" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2 truncate" title="Total Kas Iuran Terkumpul">Rp0</p>
-                        <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Periode aktif</p>
-                    </div>
-                    <div class="kpi-card bg-white rounded-3xl p-5 border border-white shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500">Bantuan Telur</span>
-                            <span class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></span>
-                        </div>
-                        <p id="kpi-telur-diambil" class="text-2xl font-extrabold text-slate-900 mt-2">0/0</p>
-                        <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Sudah diambil</p>
-                    </div>
-                    <div class="kpi-card bg-white rounded-3xl p-5 border border-white shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500">Tiket Keluhan Aktif</span>
-                            <span class="w-9 h-9 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center"><i data-lucide="message-circle-warning" class="w-4 h-4"></i></span>
-                        </div>
-                        <p id="kpi-keluhan-aktif" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
-                        <p class="text-[
+      <!-- Tab: Beranda -->
+      <section id="tab-home" data-tab-panel class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="kpi-card bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Total Penduduk</span>
+              <span class="w-9 h-9 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="kpi-total-warga" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            <p class="text-[11px] text-indigo-600 font-semibold mt-0.5">
+              <span id="kpi-total-kk">0</span> Kartu Keluarga
+            </p>
+          </div>
+
+          <div class="kpi-card bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Kas Iuran Terkumpul</span>
+              <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="kpi-total-iuran" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2 truncate">Rp0</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Periode aktif</p>
+          </div>
+
+          <div class="kpi-card bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Bantuan Telur</span>
+              <span class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="egg" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="kpi-telur-diambil" class="text-2xl font-extrabold text-slate-900 mt-2">0/0</p>
+            <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Sudah diambil</p>
+          </div>
+
+          <div class="kpi-card bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Tiket Keluhan Aktif</span>
+              <span class="w-9 h-9 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="kpi-keluhan-aktif" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            <p class="text-[11px] text-pink-600 font-semibold mt-0.5">Perlu tindak lanjut</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+          <h3 class="text-sm font-extrabold text-slate-800 mb-3">Ringkasan Kas & Distribusi</h3>
+          <canvas id="summaryChart" height="90"></canvas>
+        </div>
+      </section>
+
+      <!-- Tab: Warga -->
+      <section id="tab-warga" data-tab-panel class="hidden bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base font-extrabold text-slate-900">Data Warga RW 09</h3>
+          <button type="button" onclick="tambahDataContohWarga()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+            + Tambah Warga (Admin)
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase text-slate-400 border-b">
+              <tr>
+                <th class="py-2 pr-4">Nama</th>
+                <th class="py-2 pr-4">No. KK</th>
+                <th class="py-2 pr-4">RT/RW</th>
+              </tr>
+            </thead>
+            <tbody id="warga-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="3" class="py-4 text-slate-400 text-center">Belum ada data warga.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Kas Iuran -->
+      <section id="tab-iuran" data-tab-panel class="hidden bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">Kas Iuran</h3>
+        <p class="text-sm text-slate-500">Pencatatan kas iuran terhubung ke koleksi <code class="font-mono">iuran</code> di Firestore.</p>
+      </section>
+
+      <!-- Tab: Bantuan Telur -->
+      <section id="tab-telur" data-tab-panel class="hidden bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">Bantuan Telur</h3>
+        <p class="text-sm text-slate-500">Rekap distribusi bantuan telur terhubung ke koleksi <code class="font-mono">bantuan_telur</code> di Firestore.</p>
+      </section>
+
+      <!-- Tab: Keluhan -->
+      <section id="tab-keluhan" data-tab-panel class="hidden bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900">Tiket Keluhan</h3>
+        <p class="text-sm text-slate-500">Daftar keluhan warga terhubung ke koleksi <code class="font-mono">keluhan</code> di Firestore.</p>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      SI JARO • Kampung Karehkel RW 09 • by Diks
+    </footer>
+  </div>
+
+  <script>
+    const ADMIN_USER = "Madheri";
+    const ADMIN_PASS = "Madheri09";
+    const STORAGE_KEY = "sijaro_rw09_state_v1";
+
+    let state = {
+      warga: [],
+      iuran: [],
+      telur: [],
+      keluhan: [],
+      pengumuman: "Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan bantuan telur secara berkala."
+    };
+
+    let isAdmin = false;
+    let summaryChart = null;
+    let firestoreUnsubscribers = [];
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+        panel.classList.add("hidden");
+      });
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
+        btn.classList.remove("bg-white/15");
+      });
+      const activeBtn = btnEl || document.querySelector(`[data-tab-btn="${tabName}"]`);
+      if (activeBtn) activeBtn.classList.add("bg-white/15");
+    }
+
+    function openLoginModal() {
+      if (isAdmin) {
+        isAdmin = false;
+        localStorage.removeItem("sijaro_admin_auth");
+        renderAdminUI();
+        return;
+      }
+      const modal = document.getElementById("login-modal");
+      document.getElementById("login-error").classList.add("hidden");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById("login-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("login-username").value.trim();
+      const pass = document.getElementById("login-password").value;
+      const errEl = document.getElementById("login-error");
+
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        isAdmin = true;
+        localStorage.setItem("sijaro_admin_auth", "1");
+        closeLoginModal();
+        renderAdminUI();
+      } else {
+        errEl.textContent = "Nama admin atau password salah.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function renderAdminUI() {
+      const badge = document.getElementById("admin-badge");
+      const btn = document.getElementById("admin-auth-btn");
+      if (isAdmin) {
+        badge.classList.remove("hidden");
+        btn.textContent = "Keluar Admin";
+      } else {
+        badge.classList.add("hidden");
+        btn.textContent = "Masuk Admin";
+      }
+    }
+
+    function setDbStatus(online, detail = "") {
+      const badge = document.getElementById("db-status-badge");
+      const label = document.getElementById("db-status-text");
+      if (!badge || !label) return;
+
+      label.textContent = online ? "Online (Firebase)" : "Lokal (Offline)";
+      badge.title = detail || label.textContent;
+      badge.className = online
+        ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300"
+        : "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-100 text-amber-800 border-amber-300";
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (_) {}
+    }
+
+    function formatRupiah(num) {
+      return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function renderAll() {
+      const kkSet = new Set(state.warga.map((w) => w.kk).filter(Boolean));
+      const totalIuran = state.iuran.reduce((sum, item) => sum + Number(item.nominal || 0), 0);
+      const telurDiambil = state.telur.filter((t) => t.diambil).length;
+      const keluhanAktif = state.keluhan.filter((k) => k.status !== "selesai").length;
+
+      document.getElementById("kpi-total-warga").textContent = state.warga.length;
+      document.getElementById("kpi-total-kk").textContent = kkSet.size;
+      document.getElementById("kpi-total-iuran").textContent = formatRupiah(totalIuran);
+      document.getElementById("kpi-telur-diambil").textContent = `${telurDiambil}/${state.telur.length}`;
+      document.getElementById("kpi-keluhan-aktif").textContent = keluhanAktif;
+      document.getElementById("pengumuman-text").textContent = state.pengumuman;
+
+      const tbody = document.getElementById("warga-tbody");
+      if (!state.warga.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-slate-400 text-center">Belum ada data warga.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.warga.map((w) => `
+          <tr>
+            <td class="py-2.5 pr-4 font-semibold text-slate-800">${w.nama || "-"}</td>
+            <td class="py-2.5 pr-4 text-slate-600">${w.kk || "-"}</td>
+            <td class="py-2.5 pr-4 text-slate-600">${w.rtRw || "RT 01/02 RW 09"}</td>
+          </tr>
+        `).join("");
+      }
+
+      renderChart(totalIuran, telurDiambil, keluhanAktif);
+    }
+
+    function renderChart(totalIuran, telurDiambil, keluhanAktif) {
+      const ctx = document.getElementById("summaryChart");
+      if (!ctx || typeof Chart === "undefined") return;
+      if (summaryChart) summaryChart.destroy();
+
+      summaryChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Warga", "Kas Iuran (ribu)", "Telur Diambil", "Keluhan Aktif"],
+          datasets: [{
+            label: "Ringkasan RW 09",
+            data: [state.warga.length, Math.round(totalIuran / 1000), telurDiambil, keluhanAktif],
+            backgroundColor: ["#4f46e5", "#10b981", "#f59e0b", "#ec4899"],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    async function tambahDataContohWarga() {
+      if (!isAdmin) {
+        openLoginModal();
+        return;
+      }
+      const nama = prompt("Nama warga:");
+      if (!nama) return;
+      const kk = prompt("Nomor KK:") || "3201000000000000";
+      const item = { nama, kk, rtRw: "RT 01/02 RW 09", createdAt: Date.now() };
+
+      try {
+        await db.collection("warga").add(item);
+        setDbStatus(true, "Terhubung ke Firestore sijaro-rw09");
+      } catch (err) {
+        console.warn("Gagal simpan ke Firestore, simpan lokal:", err);
+        state.warga.push(item);
+        saveLocalState();
+        renderAll();
+        setDbStatus(false, err.message);
+      }
+    }
+
+    function initFirestoreSync() {
+      if (typeof firebase === "undefined" || typeof db === "undefined") {
+        setDbStatus(false, "Firebase SDK belum siap");
+        return;
+      }
+
+      // Uji koneksi awal + pasang listener realtime
+      db.collection("warga").limit(1).get()
+        .then(() => setDbStatus(true, "Terhubung ke Firestore sijaro-rw09"))
+        .catch((err) => {
+          console.warn("Koneksi Firestore gagal:", err);
+          setDbStatus(false, err && err.message ? err.message : "Offline");
+        });
+
+      const collections = ["warga", "iuran", "bantuan_telur", "keluhan"];
+      collections.forEach((col) => {
+        const unsub = db.collection(col).onSnapshot(
+          (snap) => {
+            const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            if (col === "warga") state.warga = rows;
+            if (col === "iuran") state.iuran = rows;
+            if (col === "bantuan_telur") state.telur = rows;
+            if (col === "keluhan") state.keluhan = rows;
+            saveLocalState();
+            renderAll();
+            setDbStatus(true, "Realtime Firestore aktif");
+          },
+          (err) => {
+            console.warn(`Listener ${col} gagal:`, err);
+            setDbStatus(false, err && err.message ? err.message : "Offline");
+          }
+        );
+        firestoreUnsubscribers.push(unsub);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (typeof lucide !== "undefined") lucide.createIcons();
+      isAdmin = localStorage.getItem("sijaro_admin_auth") === "1";
+      renderAdminUI();
+      loadLocalState();
+      renderAll();
+      initFirestoreSync();
+    });
+  </script>
+</body>
+</html>
