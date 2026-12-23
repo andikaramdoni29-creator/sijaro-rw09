@@ -18,8 +18,24 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
+  const firebaseConfig = {
+    apiKey: "AIzaSyA4XvKMSS-yDdMVuhANhdLpWEWcCx7vAkM",
+    authDomain: "sijaro-rw09.firebaseapp.com",
+    projectId: "sijaro-rw09",
+    storageBucket: "sijaro-rw09.firebasestorage.app",
+    messagingSenderId: "177852752828",
+    appId: "1:177852752828:web:d1d00f0d46bc409d7741b9",
+    measurementId: "G-QP23G1W95H"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+const db = firebase.firestore();
+</script> 
+
+tailwind.config = { 
+    theme: {
                 extend: {}
             }
         };
