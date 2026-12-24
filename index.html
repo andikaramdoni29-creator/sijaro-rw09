@@ -3,1411 +3,658 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SI JARO | Sistem Informasi Kejaroan</title>
-
-  <!-- Tailwind CSS -->
+  <title>SI JARO | Kampung Karehkel RT 01/02 RW 09 Desa Kertajaya</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Fonts & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f4f6fb;
+      color: #0f172a;
     }
+    .hero-gradient {
+      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
   </style>
 </head>
-<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-teal-400 bg-fixed text-slate-800 min-h-screen flex flex-col">
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg"></div>
-
-  <!-- 1. MODAL LOGIN ADMIN -->
-  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-100 p-6">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Masuk Admin</h2>
-            <p class="text-[11px] text-slate-500 font-medium">Akses pengelolaan data SI JARO RW 09</p>
-          </div>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="hero-gradient text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-300 text-slate-900 flex items-center justify-center shadow">
+          <i data-lucide="home" class="w-5 h-5"></i>
         </div>
-        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <div>
+          <h1 class="font-extrabold tracking-tight text-lg leading-none">SI JARO</h1>
+          <p class="text-[11px] text-blue-100 mt-0.5">RT 01/02 RW 09 • Kertajaya</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="status-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          Mode Lokal
+        </span>
+        <button id="btn-admin-toggle" onclick="handleAdminButton()" class="bg-white text-indigo-700 hover:bg-blue-50 font-semibold text-sm px-4 py-2 rounded-full shadow transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span id="admin-btn-label">Admin</span>
         </button>
       </div>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Admin</label>
-          <input id="login-username" type="text" required placeholder="Masukkan nama admin"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
-          <input id="login-password" type="password" required placeholder="Masukkan password"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <p id="login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
-        <button type="submit"
-          class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-sm">
-          Masuk sebagai Admin
-        </button>
-      </form>
     </div>
-  </div>
+  </header>
 
-  <!-- 2. MODAL TAMBAH WARGA -->
-  <div id="warga-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-100 p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-extrabold text-slate-900">Tambah Kepala Keluarga</h2>
-        <button type="button" onclick="closeWargaModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form onsubmit="handleTambahWarga(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Kepala Keluarga</label>
-          <input id="input-warga-nama" type="text" required placeholder="Contoh: Budi Santoso"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nomor KK</label>
-          <input id="input-warga-kk" type="text" required placeholder="3201000000000001"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">RT/RW</label>
-          <input id="input-warga-rtrw" type="text" value="RT 01/02 RW 09" required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <button type="submit"
-          class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
-          Simpan Kepala Keluarga
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 2b. MODAL TAMBAH WARGA KAS IURAN -->
-  <div id="iuran-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-100 p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-extrabold text-slate-900">Tambah Warga Kas Iuran</h2>
-        <button type="button" onclick="closeIuranModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form onsubmit="handleTambahIuran(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Warga</label>
-          <input id="input-iuran-nama" type="text" required placeholder="Contoh: Budi Santoso"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nomor KK</label>
-          <input id="input-iuran-kk" type="text" required placeholder="3201010101000007"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">RT / RW</label>
-          <input id="input-iuran-rtrw" type="text" value="RT 01 / RW 09" required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <button type="submit"
-          class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
-          Simpan ke Kas Iuran
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 2c. MODAL TAMBAH WARGA BANTUAN TELUR -->
-  <div id="telur-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-100 p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-extrabold text-slate-900">Tambah Warga Pembagian Telur</h2>
-        <button type="button" onclick="closeTelurModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form onsubmit="handleTambahTelur(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Warga</label>
-          <input id="input-telur-nama" type="text" required placeholder="Contoh: Budi Santoso"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">RT / RW</label>
-          <input id="input-telur-rtrw" type="text" value="RT 01 / RW 09" required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-        <button type="submit"
-          class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition">
-          Simpan ke Pembagian Telur
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 3. APLIKASI UTAMA SI JARO -->
-  <div id="app-shell" class="flex-1 flex flex-col min-h-screen">
-    <!-- Header (Bersih tanpa bar navigasi sederet) -->
-    <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 text-white shadow-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <button type="button" onclick="switchTab('home')" class="flex items-center gap-3 text-left">
-          <div class="w-10 h-10 rounded-2xl bg-amber-300 text-slate-900 flex items-center justify-center font-extrabold shadow">
-            <i data-lucide="home" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h1 class="font-extrabold text-base leading-tight tracking-tight">SI JARO</h1>
-          </div>
-        </button>
-
-        <div class="flex items-center gap-2">
-          <span id="db-status-badge"
-            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300">
-            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-            <span id="db-status-text">Mockup Lokal</span>
-          </span>
-          <span id="admin-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-400/25 text-emerald-50 border border-emerald-200/40">
-            Admin: Madheri
-          </span>
-          <button id="admin-auth-btn" type="button" onclick="openLoginModal()"
-            class="px-3.5 py-2 rounded-xl bg-white text-indigo-800 hover:bg-indigo-50 text-xs font-extrabold shadow-sm transition">
-            Admin
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Konten Utama -->
-    <main id="main-container" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <!-- Banner Selamat Datang (Rata Tengah, tanpa kotak di bawah SI JARO) -->
-      <section id="welcome-banner" class="rounded-3xl bg-gradient-to-br from-indigo-700 via-blue-600 to-teal-500 text-white p-7 sm:p-10 shadow-md text-center space-y-2">
-        <p class="text-sm sm:text-base font-medium text-blue-100">Selamat Datang di</p>
+  <!-- Main Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <!-- Banner Selamat Datang -->
+    <section class="hero-gradient rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div class="max-w-2xl space-y-2">
+        <p class="text-sm uppercase tracking-wider text-blue-100 font-semibold">Selamat Datang di</p>
         <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">SI JARO</h2>
-        <div class="pt-1 text-xs sm:text-sm font-bold tracking-wider text-amber-200 space-y-0.5">
-          <p>KAMPUNG KAREHKEL RT01/02 RW09 DESA KERTAJAYA</p>
-        </div>
-      </section>
+        <p class="text-sm sm:text-base font-bold text-amber-200 tracking-wide">
+          KAMPUNG KAREHKEL RT01/02 RW09 DESA KERTAJAYA
+        </p>
+      </div>
 
-      <!-- Tab: Beranda -->
-      <section id="tab-home" data-tab-panel class="space-y-6">
-        <!-- Kotak Pesan / Informasi dari Admin -->
-        <div class="max-w-xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-5 border border-amber-200 shadow-sm flex items-start gap-3">
-          <span class="w-10 h-10 shrink-0 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
-            <i data-lucide="megaphone" class="w-5 h-5"></i>
-          </span>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">Pesan dari Admin</p>
-              <button id="edit-pesan-admin-btn" type="button" onclick="editPesanAdmin()"
-                class="hidden text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
-                Edit
-              </button>
-            </div>
-            <p id="pesan-admin-text" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed mt-1">
-              Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan pembagian telur secara berkala.
-            </p>
-          </div>
-        </div>
-
-        <!-- 4 Tombol Kapsul Menu Berwarna -->
-        <div class="max-w-xl mx-auto space-y-3">
-          <button type="button" onclick="switchTab('warga')"
-            class="w-full px-6 py-4 rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-between transition transform hover:-translate-y-0.5">
-            <span class="flex items-center gap-3">
-              <i data-lucide="users" class="w-5 h-5"></i>
-              Kependudukan
-            </span>
-            <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          </button>
-
-          <button type="button" onclick="switchTab('iuran')"
-            class="w-full px-6 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-between transition transform hover:-translate-y-0.5">
-            <span class="flex items-center gap-3">
-              <i data-lucide="wallet" class="w-5 h-5"></i>
-              Kas Iuran
-            </span>
-            <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          </button>
-
-          <button type="button" onclick="switchTab('telur')"
-            class="w-full px-6 py-4 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-between transition transform hover:-translate-y-0.5">
-            <span class="flex items-center gap-3">
-              <i data-lucide="egg" class="w-5 h-5"></i>
-              Pembagian Telur
-            </span>
-            <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          </button>
-
-          <button type="button" onclick="switchTab('keluhan')"
-            class="w-full px-6 py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-between transition transform hover:-translate-y-0.5">
-            <span class="flex items-center gap-3">
-              <i data-lucide="message-square" class="w-5 h-5"></i>
-              Masukan atau Keluhan
-            </span>
-            <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          </button>
-        </div>
-
-        <!-- 3 Kartu KPI -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white/85 backdrop-blur-md rounded-3xl p-5 border border-white/60 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-500">Warga RT 01/02</span>
-              <span class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                <i data-lucide="users" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <p id="kpi-total-warga" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
-            <p class="text-[11px] text-indigo-600 font-semibold mt-0.5">
-              <span id="kpi-total-kk">0</span> Kartu Keluarga
-            </p>
-            <div class="mt-3 pt-2.5 border-t border-indigo-100/80 grid grid-cols-2 gap-2 text-[11px]">
-              <div class="bg-indigo-50/70 rounded-xl px-2.5 py-1.5">
-                <p class="font-bold text-indigo-700">RT 01</p>
-                <p id="kpi-rt01-detail" class="font-semibold text-slate-700">0 jiwa • 0 KK</p>
-              </div>
-              <div class="bg-blue-50/70 rounded-xl px-2.5 py-1.5">
-                <p class="font-bold text-blue-700">RT 02</p>
-                <p id="kpi-rt02-detail" class="font-semibold text-slate-700">0 jiwa • 0 KK</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white/85 backdrop-blur-md rounded-3xl p-5 border border-white/60 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-500">Kas Iuran Terkumpul</span>
-              <span class="w-9 h-9 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="wallet" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <p id="kpi-total-iuran" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2 truncate">Rp0</p>
-            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Periode aktif</p>
-          </div>
-
-          <div class="bg-white/85 backdrop-blur-md rounded-3xl p-5 border border-white/60 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-500">Pembagian Telur</span>
-              <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                <i data-lucide="egg" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <p id="kpi-telur-diambil" class="text-2xl font-extrabold text-slate-900 mt-2">0/0</p>
-            <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Sudah diambil</p>
-          </div>
-        </div>
-
-        <!-- Grafik Ringkasan -->
-        <div class="grid grid-cols-1 gap-4">
-          <div class="bg-white/85 backdrop-blur-md rounded-3xl p-6 border border-white/60 shadow-sm max-w-xl mx-auto w-full">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-sm font-extrabold text-slate-800">Distribusi Usia Warga</h3>
-            </div>
-            <div class="flex flex-col sm:flex-row items-center gap-6">
-              <div class="relative h-48 w-48 shrink-0 flex items-center justify-center">
-                <canvas id="wargaChart"></canvas>
-                <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span id="warga-chart-total-num" class="text-2xl font-extrabold text-slate-900 leading-none">0</span>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Total Warga</span>
-                </div>
-              </div>
-              <div id="warga-chart-legend" class="w-full flex-1 space-y-2"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Tab: Warga -->
-      <section id="tab-warga" data-tab-panel class="hidden bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-sm space-y-4 min-h-[calc(100vh-4rem)] w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="switchTab('home')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            </button>
-            <h3 class="text-base font-extrabold text-slate-900">Data Nama Warga RW 09</h3>
-          </div>
-          <button id="tambah-warga-btn" type="button" onclick="openWargaModal()"
-            class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
-            + Tambah Nama Warga
-          </button>
-        </div>
-        <div class="relative max-w-md">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="filter-warga-search" oninput="renderWarga()" type="text" placeholder="Cari nama warga atau No. KK..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-rt-filter="semua" onclick="setFilterWargaRT('semua')"
-            class="rt-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm">
-            Semua
-          </button>
-          <button type="button" data-rt-filter="RT 01" onclick="setFilterWargaRT('RT 01')"
-            class="rt-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-            RT 01
-          </button>
-          <button type="button" data-rt-filter="RT 02" onclick="setFilterWargaRT('RT 02')"
-            class="rt-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-            RT 02
-          </button>
-        </div>
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead class="bg-indigo-50/80 text-xs font-extrabold uppercase tracking-wider text-indigo-900 border-b border-indigo-100">
-              <tr>
-                <th class="py-3.5 px-5">Nama Warga</th>
-                <th class="py-3.5 px-5">No. KK</th>
-                <th class="py-3.5 px-5">Tanggal Lahir</th>
-                <th class="py-3.5 px-5">RT / RW</th>
-              </tr>
-            </thead>
-            <tbody id="warga-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Tab: Kas Iuran -->
-      <section id="tab-iuran" data-tab-panel class="hidden bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-sm space-y-4 min-h-[calc(100vh-4rem)] w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="switchTab('home')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            </button>
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900">Kas Iuran Mingguan</h3>
-            </div>
-          </div>
-          <button id="tambah-iuran-btn" type="button" onclick="openIuranModal()"
-            class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
-            + Tambah Warga
-          </button>
-        </div>
-
-        <div class="space-y-3 max-w-md">
-          <input id="filter-iuran-nama" oninput="renderIuran()" type="text" placeholder="Cari nama warga atau No KK"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <select id="filter-iuran-status" onchange="renderIuran()"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="semua">Semua Status</option>
-            <option value="lunas">Lunas</option>
-            <option value="belum">Belum Lunas</option>
-          </select>
-          <input id="filter-iuran-bulan" type="month" value="2026-12" onchange="renderIuran()"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-
-        <!-- Peringatan Iuran & Kartu Pembayaran via DANA (Di bawah Bulan/Tahun, di atas tabel) -->
-        <div class="space-y-2.5 max-w-md">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <i data-lucide="info" class="w-3.5 h-3.5"></i>
-            Iuran Per Minggu: Rp5.000
-          </span>
-          <div class="rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
-                <i data-lucide="smartphone" class="w-4 h-4 text-white"></i>
-              </div>
-              <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-sky-100 leading-none">TF via DANA</p>
-                <p id="dana-number-text" class="text-sm sm:text-base font-extrabold tracking-wider font-mono mt-0.5 leading-tight">08100000000</p>
-              </div>
-            </div>
-            <button type="button" onclick="copyDanaNumber()"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-blue-700 hover:bg-sky-50 active:scale-95 text-[11px] font-extrabold shadow-sm transition shrink-0">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span id="copy-dana-label">Salin</span>
-            </button>
-          </div>
-        </div>
-        <div class="overflow-x-auto pt-2 rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead class="bg-emerald-50/80 text-xs font-extrabold uppercase tracking-wider text-emerald-900 border-b border-emerald-100">
-              <tr>
-                <th class="py-3.5 px-5">Nama Warga</th>
-                <th class="py-3.5 px-5">RT / RW</th>
-                <th id="th-minggu-1" class="py-3.5 px-4 text-center">Minggu 1</th>
-                <th id="th-minggu-2" class="py-3.5 px-4 text-center">Minggu 2</th>
-                <th id="th-minggu-3" class="py-3.5 px-4 text-center">Minggu 3</th>
-                <th id="th-minggu-4" class="py-3.5 px-4 text-center">Minggu 4</th>
-                <th class="py-3.5 px-5">Total</th>
-                <th class="py-3.5 px-5">Status</th>
-                <th id="th-iuran-aksi" class="hidden py-3.5 px-4 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="iuran-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Tab: Pembagian Telur -->
-      <section id="tab-telur" data-tab-panel class="hidden bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-sm space-y-4 min-h-[calc(100vh-4rem)] w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="switchTab('home')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            </button>
-            <h3 class="text-base font-extrabold text-slate-900">Pembagian Telur</h3>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="tambah-telur-btn" type="button" onclick="openTelurModal()"
-              class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm">
-              + Tambah Warga
-            </button>
-          </div>
-        </div>
-        <div class="space-y-3 max-w-md">
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="filter-telur-search" oninput="renderTelur()" type="text" placeholder="Cari nama warga..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-        </div>
-        <div class="flex items-start gap-2.5 max-w-md rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-rose-800 shadow-sm">
-          <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
-          <p class="text-xs font-bold leading-relaxed">
-            Apabila pembagian telur tidak diambil dalam waktu <span>1x24 jam</span>, maka dinyatakan <span class="uppercase font-extrabold text-rose-700">hangus</span>.
+      <div class="mt-5 bg-white/95 text-slate-800 rounded-2xl p-4 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Pesan dari Admin</p>
+          <p id="pengumuman-text" class="text-sm font-medium mt-0.5">
+            Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan pembagian telur secara berkala.
           </p>
         </div>
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead class="bg-amber-50/80 text-xs font-extrabold uppercase tracking-wider text-amber-900 border-b border-amber-100">
-              <tr>
-                <th class="py-3.5 px-5">Nama Warga</th>
-                <th class="py-3.5 px-5">RT / RW</th>
-                <th class="py-3.5 px-5 text-center">Status</th>
-                <th id="th-telur-aksi" class="hidden py-3.5 px-4 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="telur-list" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
+        <button id="btn-edit-pengumuman" onclick="openPengumumanModal()" class="hidden shrink-0 text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-2 rounded-xl transition">
+          Edit Pesan
+        </button>
+      </div>
+    </section>
 
-      <!-- Tab: Keluhan -->
-      <section id="tab-keluhan" data-tab-panel class="hidden bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-sm space-y-4 min-h-[calc(100vh-4rem)] w-full">
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="switchTab('home')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </button>
-          <h3 class="text-base font-extrabold text-slate-900">Masukan atau Keluhan</h3>
+    <!-- Menu Navigasi Utama -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-btn bg-indigo-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow flex items-center justify-center gap-2 transition">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i> Beranda
+      </button>
+      <button data-tab="warga" onclick="switchTab('warga')" class="nav-btn bg-white hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-4 rounded-2xl shadow-sm border flex items-center justify-center gap-2 transition">
+        <i data-lucide="users" class="w-4 h-4"></i> Kependudukan
+      </button>
+      <button data-tab="iuran" onclick="switchTab('iuran')" class="nav-btn bg-white hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-4 rounded-2xl shadow-sm border flex items-center justify-center gap-2 transition">
+        <i data-lucide="wallet" class="w-4 h-4"></i> Kas Iuran
+      </button>
+      <button data-tab="telur" onclick="switchTab('telur')" class="nav-btn bg-white hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-4 rounded-2xl shadow-sm border flex items-center justify-center gap-2 transition">
+        <i data-lucide="egg" class="w-4 h-4"></i> Pembagian Telur
+      </button>
+    </section>
+
+    <!-- TAB 1: BERANDA -->
+    <section id="tab-home" class="tab-panel active space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- KPI Warga RT 01/02 -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-semibold text-slate-500">Warga RT 01/02</p>
+              <p id="kpi-total-warga" class="text-4xl font-extrabold text-slate-900 mt-2">0</p>
+              <p id="kpi-total-kk" class="text-sm font-semibold text-indigo-600 mt-1">0 Kartu Keluarga</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div id="kpi-rincian-rt" class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs"></div>
         </div>
-        <form onsubmit="handleTambahKeluhan(event)" class="flex flex-col sm:flex-row gap-2 max-w-2xl">
-          <input id="input-keluhan-nama" type="text" required placeholder="Nama warga..."
-            class="sm:w-44 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <select id="input-keluhan-rt" required
-            class="sm:w-28 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+
+        <!-- KPI Kas Iuran -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-semibold text-slate-500">Kas Iuran Terkumpul</p>
+              <p id="kpi-kas-iuran" class="text-3xl font-extrabold text-emerald-600 mt-2">Rp 0</p>
+              <p id="kpi-kas-bulan" class="text-xs text-slate-500 mt-1">Bulan aktif</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Tarif mingguan: <strong class="text-slate-700">Rp 5.000 / KK</strong>
+          </p>
+        </div>
+
+        <!-- KPI Pembagian Telur -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm font-semibold text-slate-500">Pembagian Telur</p>
+              <p id="kpi-telur-sudah" class="text-4xl font-extrabold text-amber-500 mt-2">0</p>
+              <p id="kpi-telur-sisa" class="text-xs text-slate-500 mt-1">0 KK belum mengambil</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center">
+              <i data-lucide="egg" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Tersinkron otomatis dengan daftar KK warga.
+          </p>
+        </div>
+      </div>
+
+      <!-- Grafik & Info Transfer -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+          <h3 class="font-bold text-slate-800 mb-3">Sebaran Warga per RT</h3>
+          <canvas id="chart-rt" height="120"></canvas>
+        </div>
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-800">Transfer Kas Iuran</h3>
+            <p class="text-xs text-slate-500 mt-1">Salin nomor DANA pengurus untuk pembayaran non-tunai.</p>
+            <div class="mt-4 p-4 rounded-2xl bg-slate-50 border flex items-center justify-between">
+              <div>
+                <p class="text-[11px] text-slate-500">DANA RW 09</p>
+                <p id="dana-nomor" class="font-bold text-slate-900">0857-1234-5678</p>
+              </div>
+              <button onclick="copyDana()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+                Salin
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-4">Simpan bukti transfer dan konfirmasi ke Admin RT.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KEPENDUDUKAN -->
+    <section id="tab-warga" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama, NIK, atau No. KK..." class="border rounded-xl px-3.5 py-2 text-sm w-60" />
+          <select id="filter-rt-warga" onchange="renderWarga()" class="border rounded-xl px-3 py-2 text-sm">
+            <option value="ALL">Semua RT</option>
             <option value="RT 01">RT 01</option>
             <option value="RT 02">RT 02</option>
           </select>
-          <input id="input-keluhan-pesan" type="text" required placeholder="Tulis masukan atau keluhan Anda..."
-            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold">
-            Kirim
-          </button>
-        </form>
-        <div id="keluhan-list" class="space-y-2.5 pt-2 max-w-2xl"></div>
-      </section>
-    </main>
+        </div>
+        <button id="btn-tambah-warga" onclick="openWargaModal()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah Warga
+        </button>
+      </div>
 
-    <footer class="py-2"></footer>
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3">Nama</th>
+              <th class="px-4 py-3">No. KK</th>
+              <th class="px-4 py-3">RT</th>
+              <th class="px-4 py-3">Status Keluarga</th>
+              <th class="px-4 py-3">Pekerjaan</th>
+              <th id="th-aksi-warga" class="px-4 py-3 hidden text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-warga" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: KAS IURAN -->
+    <section id="tab-iuran" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-semibold text-slate-600">Bulan:</label>
+          <input id="filter-iuran-bulan" type="month" onchange="renderIuran()" class="border rounded-xl px-3 py-2 text-sm" />
+          <select id="filter-iuran-status" onchange="renderIuran()" class="border rounded-xl px-3 py-2 text-sm">
+            <option value="ALL">Semua Status</option>
+            <option value="LUNAS">Lunas (4 Minggu)</option>
+            <option value="BELUM">Belum Lunas</option>
+          </select>
+        </div>
+        <div id="ringkasan-iuran" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-4 py-2 rounded-xl"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3">Kepala Keluarga / No. KK</th>
+              <th class="px-4 py-3">RT</th>
+              <th class="px-4 py-3 text-center">M1</th>
+              <th class="px-4 py-3 text-center">M2</th>
+              <th class="px-4 py-3 text-center">M3</th>
+              <th class="px-4 py-3 text-center">M4</th>
+              <th class="px-4 py-3 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-iuran" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: PEMBAGIAN TELUR -->
+    <section id="tab-telur" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-slate-800">Daftar Pembagian Telur per KK</h3>
+          <p class="text-xs text-slate-500">Klik status untuk mengubah pengambilan (khusus Admin).</p>
+        </div>
+        <select id="filter-telur-status" onchange="renderTelur()" class="border rounded-xl px-3 py-2 text-sm">
+          <option value="ALL">Semua KK</option>
+          <option value="SUDAH">Sudah Diambil</option>
+          <option value="BELUM">Belum Diambil</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3">Kepala Keluarga</th>
+              <th class="px-4 py-3">No. KK</th>
+              <th class="px-4 py-3">RT</th>
+              <th class="px-4 py-3 text-center">Status Pembagian Telur</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-telur" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Login Admin -->
+  <div id="modal-login" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="font-bold text-lg text-slate-900">Login Admin SI JARO</h3>
+      <form onsubmit="submitLogin(event)" class="space-y-3">
+        <input id="login-nama" type="text" required placeholder="Nama Admin" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="login-pass" type="password" required placeholder="Password" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-login')" class="px-4 py-2 text-sm rounded-xl border">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm rounded-xl bg-indigo-600 text-white font-semibold">Masuk</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <script>
-    const ADMIN_USER = "Madheri";
-    const ADMIN_PASS = "Madheri09";
-    const TELUR_STORAGE_KEY = "sijaro_telur_storage_v1";
-    const IURAN_STORAGE_KEY = "sijaro_iuran_storage_v1";
+  <!-- Modal Tambah Warga -->
+  <div id="modal-warga" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <h3 class="font-bold text-lg text-slate-900">Tambah Data Warga</h3>
+      <form onsubmit="submitWarga(event)" class="space-y-3">
+        <input id="w-nama" type="text" required placeholder="Nama Lengkap" class="w-full border rounded-xl px-3.5 py-2 text-sm" />
+        <input id="w-kk" type="text" required placeholder="Nomor KK" class="w-full border rounded-xl px-3.5 py-2 text-sm" />
+        <select id="w-rt" class="w-full border rounded-xl px-3.5 py-2 text-sm">
+          <option value="RT 01">RT 01</option>
+          <option value="RT 02">RT 02</option>
+        </select>
+        <select id="w-status" class="w-full border rounded-xl px-3.5 py-2 text-sm">
+          <option value="Kepala Keluarga">Kepala Keluarga</option>
+          <option value="Istri">Istri</option>
+          <option value="Anak">Anak</option>
+        </select>
+        <input id="w-kerja" type="text" required placeholder="Pekerjaan" class="w-full border rounded-xl px-3.5 py-2 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-warga')" class="px-4 py-2 text-sm rounded-xl border">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm rounded-xl bg-indigo-600 text-white font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    let state = {
-      pesanAdmin: "Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan pembagian telur secara berkala.",
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-2xl shadow-lg hidden z-50"></div>
+
+  <script>
+    const TARIF_MINGGU = 5000;
+    const STORAGE_KEY = 'sijaro_rw09_state_v1';
+    let chartRT = null;
+
+    const defaultState = {
+      isAdmin: false,
+      pengumuman: 'Selamat datang di SI JARO. Mohon cek jadwal iuran mingguan dan pengambilan pembagian telur secara berkala.',
       warga: [
-        {
-          nama: "Ahmad Hidayat",
-          kk: "3201010101000001",
-          tglLahir: "12-05-1962", // Lansia (64 th)
-          rtRw: "RT 01 / RW 09",
-          anggota: [
-            { nama: "Siti Aminah", peran: "Istri", tglLahir: "24-08-1965" }, // Lansia (61 th)
-            { nama: "Pahru", peran: "Anak", tglLahir: "10-03-2010" } // Remaja (16 th)
-          ]
-        },
-        {
-          nama: "Dedi Mulyadi",
-          kk: "3201010101000002",
-          tglLahir: "04-11-1979", // Dewasa (47 th)
-          rtRw: "RT 02 / RW 09",
-          anggota: [
-            { nama: "Rina Kartika", peran: "Istri", tglLahir: "18-02-1983" }, // Dewasa (43 th)
-            { nama: "Fajar Pratama", peran: "Anak", tglLahir: "07-06-2012" }, // Remaja (14 th)
-            { nama: "Nadia Putri", peran: "Anak", tglLahir: "22-09-2018" } // Anak (8 th)
-          ]
-        },
-        {
-          nama: "Asep Saepudin",
-          kk: "3201010101000003",
-          tglLahir: "15-01-1984", // Dewasa (42 th)
-          rtRw: "RT 01 / RW 09",
-          anggota: [
-            { nama: "Yulianti", peran: "Istri", tglLahir: "30-07-1987" }, // Dewasa (39 th)
-            { nama: "Rizky Maulana", peran: "Anak", tglLahir: "14-12-2023" } // Balita (3 th)
-          ]
-        },
-        {
-          nama: "Ujang Suryana",
-          kk: "3201010101000004",
-          tglLahir: "28-04-1976", // Dewasa (50 th)
-          rtRw: "RT 02 / RW 09",
-          anggota: [
-            { nama: "Euis Rohimah", peran: "Istri", tglLahir: "09-10-1980" }, // Dewasa (46 th)
-            { nama: "Ilham Ramadhan", peran: "Anak", tglLahir: "02-05-2022" } // Balita (4 th)
-          ]
-        },
-        {
-          nama: "Hendri Gunawan",
-          kk: "3201010101000005",
-          tglLahir: "19-09-1988", // Dewasa (38 th)
-          rtRw: "RT 01 / RW 09",
-          anggota: [
-            { nama: "Dewi Lestari", peran: "Istri", tglLahir: "11-04-1991" } // Dewasa (35 th)
-          ]
-        },
-        {
-          nama: "Tatang Suhendar",
-          kk: "3201010101000006",
-          tglLahir: "06-03-1975", // Dewasa (51 th)
-          rtRw: "RT 02 / RW 09",
-          anggota: [
-            { nama: "Nani Suryani", peran: "Istri", tglLahir: "27-06-1978" }, // Dewasa (48 th)
-            { nama: "Dina Amelia", peran: "Anak", tglLahir: "16-01-2013" }, // Remaja (13 th)
-            { nama: "Andi Saputra", peran: "Anak", tglLahir: "08-08-2017" } // Anak (9 th)
-          ]
-        }
+        { id: 1, nama: 'Madheri', kk: '3201010001', rt: 'RT 01', status: 'Kepala Keluarga', kerja: 'Wiraswasta' },
+        { id: 2, nama: 'Siti Aminah', kk: '3201010001', rt: 'RT 01', status: 'Istri', kerja: 'Ibu Rumah Tangga' },
+        { id: 3, nama: 'Rizky Pratama', kk: '3201010001', rt: 'RT 01', status: 'Anak', kerja: 'Pelajar' },
+        { id: 4, nama: 'Ahmad Fauzi', kk: '3201010002', rt: 'RT 01', status: 'Kepala Keluarga', kerja: 'Karyawan Swasta' },
+        { id: 5, nama: 'Dewi Lestari', kk: '3201010002', rt: 'RT 01', status: 'Istri', kerja: 'Guru' },
+        { id: 6, nama: 'Budi Santoso', kk: '3201010003', rt: 'RT 02', status: 'Kepala Keluarga', kerja: 'Petani' },
+        { id: 7, nama: 'Nurul Huda', kk: '3201010003', rt: 'RT 02', status: 'Istri', kerja: 'Pedagang' },
+        { id: 8, nama: 'Hendra Wijaya', kk: '3201010004', rt: 'RT 02', status: 'Kepala Keluarga', kerja: 'Montir' }
       ],
-      iuran: [
-        { nama: "Ahmad Hidayat", kk: "3201010101000001", minggu: [true, true, true, true], nominal: 20000, status: "lunas" },
-        { nama: "Dedi Mulyadi", kk: "3201010101000002", minggu: [true, false, false, false], nominal: 5000, status: "belum" },
-        { nama: "Asep Saepudin", kk: "3201010101000003", minggu: [true, true, true, true], nominal: 20000, status: "lunas" },
-        { nama: "Ujang Suryana", kk: "3201010101000004", minggu: [false, false, false, false], nominal: 0, status: "belum" },
-        { nama: "Hendri Gunawan", kk: "3201010101000005", minggu: [true, true, true, true], nominal: 20000, status: "lunas" },
-        { nama: "Tatang Suhendar", kk: "3201010101000006", minggu: [true, true, true, true], nominal: 20000, status: "lunas" }
-      ],
-      telur: [
-        { nama: "Ahmad Hidayat", diambil: true },
-        { nama: "Dedi Mulyadi", diambil: false },
-        { nama: "Asep Saepudin", diambil: true },
-        { nama: "Ujang Suryana", diambil: false },
-        { nama: "Hendri Gunawan", diambil: true },
-        { nama: "Tatang Suhendar", diambil: false }
-      ],
-      arsipTelur: [
-        {
-          tanggal: "2026-12-24",
-          createdAt: Date.now(),
-          data: [
-            { nama: "Ahmad Hidayat", diambil: true },
-            { nama: "Dedi Mulyadi", diambil: false },
-            { nama: "Asep Saepudin", diambil: true },
-            { nama: "Ujang Suryana", diambil: false },
-            { nama: "Hendri Gunawan", diambil: true },
-            { nama: "Tatang Suhendar", diambil: false }
-          ]
-        }
-      ],
-      telurTanggalAktif: "2026-12-24",
-      keluhan: []
+      iuranByMonth: {},
+      telurByKK: {}
     };
 
-    // Simpan data & tanggal bantuan telur ke localStorage
-    function saveTelurToStorage() {
+    function loadState() {
       try {
-        localStorage.setItem(
-          TELUR_STORAGE_KEY,
-          JSON.stringify({
-            telur: state.telur,
-            arsipTelur: state.arsipTelur,
-            telurTanggalAktif: state.telurTanggalAktif
-          })
-        );
-      } catch (err) {
-        console.warn("Gagal menyimpan data bantuan telur:", err);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
       }
     }
 
-    // Muat kembali data & tanggal bantuan telur dari localStorage saat halaman dibuka
-    function loadTelurFromStorage() {
-      try {
-        const raw = localStorage.getItem(TELUR_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          if (Array.isArray(parsed.telur)) state.telur = parsed.telur;
-          if (Array.isArray(parsed.arsipTelur)) state.arsipTelur = parsed.arsipTelur;
-          if (typeof parsed.telurTanggalAktif === "string" && parsed.telurTanggalAktif) {
-            state.telurTanggalAktif = parsed.telurTanggalAktif;
-          }
-        }
-      } catch (err) {
-        console.warn("Gagal memuat data bantuan telur:", err);
-      }
-    }
+    let state = loadState();
 
-    function saveIuranToStorage() {
-      try {
-        localStorage.setItem(IURAN_STORAGE_KEY, JSON.stringify(state.iuran));
-      } catch (err) {
-        console.warn("Gagal menyimpan data kas iuran:", err);
-      }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
-
-    function loadIuranFromStorage() {
-      try {
-        const raw = localStorage.getItem(IURAN_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          state.iuran = parsed;
-        }
-      } catch (err) {
-        console.warn("Gagal memuat data kas iuran:", err);
-      }
-    }
-
-    function getMingguDataByBulan(item, bulan) {
-      const bulanDefault = getBulanAktifKalender();
-      if (!item.mingguPerBulan) {
-        item.mingguPerBulan = {
-          [bulanDefault]: item.minggu ? [...item.minggu] : [false, false, false, false]
-        };
-      }
-      return item.mingguPerBulan[bulan] || [false, false, false, false];
-    }
-
-    let isAdmin = false;
-    let wargaChart = null;
-    let selectedWargaRT = "semua";
-    let expandedWargaKK = new Set();
 
     function showToast(msg) {
-      const toast = document.getElementById("toast");
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.remove("hidden");
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
-    }
-
-    function formatRupiah(num) {
-      return "Rp" + Number(num || 0).toLocaleString("id-ID");
-    }
-
-    function copyDanaNumber() {
-      const nomor = "08100000000";
-      const tempInput = document.createElement("textarea");
-      tempInput.value = nomor;
-      tempInput.style.position = "fixed";
-      tempInput.style.opacity = "0";
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand("copy");
-        const label = document.getElementById("copy-dana-label");
-        if (label) {
-          label.textContent = "Tersalin!";
-          setTimeout(() => {
-            label.textContent = "Salin";
-          }, 2000);
-        }
-        showToast("Nomor DANA 08100000000 berhasil disalin!");
-      } catch (err) {
-        showToast("Gagal menyalin nomor DANA.");
-      } finally {
-        document.body.removeChild(tempInput);
-      }
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function switchTab(tabName) {
-      const panels = document.querySelectorAll("[data-tab-panel]");
-      panels.forEach((p) => p.classList.add("hidden"));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       const target = document.getElementById(tab-${tabName});
-      if (target) target.classList.remove("hidden");
+      if (target) target.classList.add('active');
 
-      const banner = document.getElementById("welcome-banner");
-      const mainContainer = document.getElementById("main-container");
-      if (tabName === "warga" || tabName === "iuran" || tabName === "telur" || tabName === "keluhan") {
-        if (banner) banner.classList.add("hidden");
-        if (mainContainer) {
-          mainContainer.classList.remove("max-w-7xl", "mx-auto", "px-4", "sm:px-6", "py-6");
-          mainContainer.classList.add("max-w-none", "px-0", "py-0");
-        }
-      } else {
-        if (banner) banner.classList.remove("hidden");
-        if (mainContainer) {
-          mainContainer.classList.add("max-w-7xl", "mx-auto", "px-4", "sm:px-6", "py-6");
-          mainContainer.classList.remove("max-w-none", "px-0", "py-0");
-        }
-      }
-      if (typeof lucide !== "undefined") lucide.createIcons();
-    }
-
-    function setFilterWargaRT(rt) {
-      selectedWargaRT = rt;
-      document.querySelectorAll(".rt-filter-btn").forEach((btn) => {
-        if (btn.dataset.rtFilter === rt) {
-          btn.className = "rt-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm";
-        } else {
-          btn.className = "rt-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
-        }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-btn bg-indigo-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow flex items-center justify-center gap-2 transition'
+          : 'nav-btn bg-white hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-4 rounded-2xl shadow-sm border flex items-center justify-center gap-2 transition';
       });
-      renderWarga();
+      renderAll();
     }
 
-    function renderAdminUI() {
-      const badge = document.getElementById("admin-badge");
-      const btn = document.getElementById("admin-auth-btn");
-      const editPesanBtn = document.getElementById("edit-pesan-admin-btn");
-      const tambahWargaBtn = document.getElementById("tambah-warga-btn");
-      const tambahIuranBtn = document.getElementById("tambah-iuran-btn");
-      const thIuranAksi = document.getElementById("th-iuran-aksi");
-      const tambahTelurBtn = document.getElementById("tambah-telur-btn");
-      const thTelurAksi = document.getElementById("th-telur-aksi");
-
-      if (isAdmin) {
-        if (badge) badge.classList.remove("hidden");
-        if (editPesanBtn) editPesanBtn.classList.remove("hidden");
-        if (tambahWargaBtn) tambahWargaBtn.classList.remove("hidden");
-        if (tambahIuranBtn) tambahIuranBtn.classList.remove("hidden");
-        if (thIuranAksi) thIuranAksi.classList.remove("hidden");
-        if (tambahTelurBtn) tambahTelurBtn.classList.remove("hidden");
-        if (thTelurAksi) thTelurAksi.classList.remove("hidden");
-        if (btn) {
-          btn.textContent = "Keluar";
-          btn.onclick = () => {
-            isAdmin = false;
-            renderAdminUI();
-            renderIuran();
-            renderTelur();
-            showToast("Anda telah keluar dari mode Admin.");
-          };
-        }
+    function handleAdminButton() {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        saveState();
+        showToast('Keluar dari mode Admin.');
+        renderAll();
       } else {
-        if (badge) badge.classList.add("hidden");
-        if (editPesanBtn) editPesanBtn.classList.add("hidden");
-        if (tambahWargaBtn) tambahWargaBtn.classList.add("hidden");
-        if (tambahIuranBtn) tambahIuranBtn.classList.add("hidden");
-        if (thIuranAksi) thIuranAksi.classList.add("hidden");
-        if (tambahTelurBtn) tambahTelurBtn.classList.add("hidden");
-        if (thTelurAksi) thTelurAksi.classList.add("hidden");
-        if (btn) {
-          btn.textContent = "Admin";
-          btn.onclick = openLoginModal;
-        }
-      }
-      renderIuran();
-      renderTelur();
-    }
-
-    function openLoginModal() {
-      const modal = document.getElementById("login-modal");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
+        openModal('modal-login');
       }
     }
 
-    function closeLoginModal() {
-      const modal = document.getElementById("login-modal");
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
-
-    function handleAdminLogin(e) {
+    function submitLogin(e) {
       e.preventDefault();
-      const user = document.getElementById("login-username").value.trim();
-      const pass = document.getElementById("login-password").value;
-      const err = document.getElementById("login-error");
-      if (user === ADMIN_USER && pass === ADMIN_PASS) {
-        isAdmin = true;
-        if (err) err.classList.add("hidden");
-        closeLoginModal();
-        renderAdminUI();
-        showToast("Berhasil masuk sebagai Admin Madheri.");
+      const nama = document.getElementById('login-nama').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      if (nama === 'Madheri' && pass === 'Madheri09') {
+        state.isAdmin = true;
+        saveState();
+        closeModal('modal-login');
+        showToast('Login Admin berhasil.');
+        renderAll();
       } else {
-        if (err) {
-          err.textContent = "Nama admin atau password salah.";
-          err.classList.remove("hidden");
-        }
+        showToast('Nama atau password Admin salah.');
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openPengumumanModal() {
+      if (!state.isAdmin) return;
+      const nextText = prompt('Ubah pesan pengumuman Admin:', state.pengumuman);
+      if (nextText !== null && nextText.trim() !== '') {
+        state.pengumuman = nextText.trim();
+        saveState();
+        renderAll();
+        showToast('Pengumuman diperbarui.');
       }
     }
 
     function openWargaModal() {
-      const modal = document.getElementById("warga-modal");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
+      if (!state.isAdmin) return showToast('Login sebagai Admin terlebih dahulu.');
+      openModal('modal-warga');
     }
 
-    function closeWargaModal() {
-      const modal = document.getElementById("warga-modal");
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
-
-    function handleTambahWarga(e) {
+    function submitWarga(e) {
       e.preventDefault();
-      const nama = document.getElementById("input-warga-nama").value.trim();
-      const kk = document.getElementById("input-warga-kk").value.trim();
-      const rtRw = document.getElementById("input-warga-rtrw").value.trim();
-      if (!nama || !kk) return;
-      state.warga.push({ nama, kk, rtRw, anggota: [] });
-      if (!state.iuran.some((i) => i.kk === kk || i.nama.toLowerCase() === nama.toLowerCase())) {
-        const bulanVal = document.getElementById("filter-iuran-bulan")?.value || getBulanAktifKalender();
-        state.iuran.push({
-          nama,
-          kk,
-          minggu: [false, false, false, false],
-          mingguPerBulan: { [bulanVal]: [false, false, false, false] },
-          nominal: 0,
-          status: "belum"
-        });
-      }
-      if (!state.telur.some((t) => t.nama.toLowerCase() === nama.toLowerCase())) {
-        state.telur.push({ nama, diambil: false });
-        sinkronArsipTelurAktif();
-      }
-      e.target.reset();
-      closeWargaModal();
-      renderAll();
-      showToast("Nama warga berhasil ditambahkan.");
-    }
-
-    function openIuranModal() {
-      if (!isAdmin) {
-        showToast("Login sebagai Admin untuk menambah warga ke Kas Iuran.");
-        return;
-      }
-      const modal = document.getElementById("iuran-modal");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
-    }
-
-    function closeIuranModal() {
-      const modal = document.getElementById("iuran-modal");
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
-
-    function handleTambahIuran(e) {
-      e.preventDefault();
-      const nama = document.getElementById("input-iuran-nama").value.trim();
-      const kk = document.getElementById("input-iuran-kk").value.trim();
-      const rtRw = document.getElementById("input-iuran-rtrw").value.trim();
-      if (!nama || !kk) return;
-
-      if (state.iuran.some((i) => i.kk === kk)) {
-        showToast("Nomor KK tersebut sudah terdaftar di Kas Iuran.");
-        return;
-      }
-
-      if (!state.warga.some((w) => w.kk === kk)) {
-        state.warga.push({ nama, kk, rtRw, anggota: [] });
-      }
-
-      const bulanVal = document.getElementById("filter-iuran-bulan")?.value || getBulanAktifKalender();
-      state.iuran.push({
-        nama,
-        kk,
-        minggu: [false, false, false, false],
-        mingguPerBulan: { [bulanVal]: [false, false, false, false] },
-        nominal: 0,
-        status: "belum"
+      if (!state.isAdmin) return;
+      state.warga.push({
+        id: Date.now(),
+        nama: document.getElementById('w-nama').value.trim(),
+        kk: document.getElementById('w-kk').value.trim(),
+        rt: document.getElementById('w-rt').value,
+        status: document.getElementById('w-status').value,
+        kerja: document.getElementById('w-kerja').value.trim()
       });
-      if (!state.telur.some((t) => t.nama.toLowerCase() === nama.toLowerCase())) {
-        state.telur.push({ nama, diambil: false });
-        sinkronArsipTelurAktif();
-      }
-
+      saveState();
       e.target.reset();
-      closeIuranModal();
-      saveIuranToStorage();
+      closeModal('modal-warga');
+      showToast('Data warga ditambahkan.');
       renderAll();
-      showToast(${nama} berhasil ditambahkan ke Kas Iuran.);
     }
 
-    function editPesanAdmin() {
-      if (!isAdmin) return;
-      const pesanEl = document.getElementById("pesan-admin-text");
-      if (!pesanEl) return;
-      const next = window.prompt("Ubah pesan admin:", state.pesanAdmin);
-      if (next !== null && next.trim() !== "") {
-        state.pesanAdmin = next.trim();
-        pesanEl.textContent = state.pesanAdmin;
-        showToast("Pesan admin diperbarui.");
-      }
-    }
-
-    function getBulanAktifKalender() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      return ${yyyy}-${mm};
-    }
-
-    function toggleIuranMinggu(kk, mingguIdx) {
-      if (!isAdmin) {
-        return;
-      }
-      const bulanDefault = getBulanAktifKalender();
-      const bulan = document.getElementById("filter-iuran-bulan")?.value || bulanDefault;
-      const item = state.iuran.find((i) => i.kk === kk);
-      if (!item) return;
-      if (!item.mingguPerBulan) {
-        item.mingguPerBulan = { [bulanDefault]: item.minggu ? [...item.minggu] : [false, false, false, false] };
-      }
-      if (!item.mingguPerBulan[bulan]) {
-        item.mingguPerBulan[bulan] = [false, false, false, false];
-      }
-      item.mingguPerBulan[bulan][mingguIdx] = !item.mingguPerBulan[bulan][mingguIdx];
-      const aktif = item.mingguPerBulan[bulan];
-      const jumlahBayar = aktif.filter(Boolean).length;
-      item.minggu = [...aktif];
-      item.nominal = jumlahBayar * 5000;
-      item.status = jumlahBayar === 4 ? "lunas" : "belum";
-      saveIuranToStorage();
+    function deleteWarga(id) {
+      if (!state.isAdmin) return;
+      state.warga = state.warga.filter(w => w.id !== id);
+      saveState();
+      showToast('Data warga dihapus.');
       renderAll();
-      showToast(Iuran Minggu ${mingguIdx + 1} (${bulan}) untuk ${item.nama} diperbarui.);
     }
 
-    function handleTambahKeluhan(e) {
-      e.preventDefault();
-      const namaInput = document.getElementById("input-keluhan-nama");
-      const rtInput = document.getElementById("input-keluhan-rt");
-      const input = document.getElementById("input-keluhan-pesan");
-      const nama = namaInput.value.trim();
-      const rt = rtInput ? rtInput.value : "RT 01";
-      const pesan = input.value.trim();
-      if (!nama || !pesan) return;
-      state.keluhan.unshift({ nama, rt, pesan, status: "aktif" });
-      namaInput.value = "";
-      input.value = "";
+    function getKKList() {
+      const map = new Map();
+      state.warga.forEach(w => {
+        if (!map.has(w.kk)) {
+          map.set(w.kk, { kk: w.kk, rt: w.rt, kepala: w.nama });
+        }
+        if (w.status === 'Kepala Keluarga') {
+          map.get(w.kk).kepala = w.nama;
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function getMonthWeeks(monthKey, kk) {
+      if (!state.iuranByMonth[monthKey]) state.iuranByMonth[monthKey] = {};
+      if (!state.iuranByMonth[monthKey][kk]) state.iuranByMonth[monthKey][kk] = [false, false, false, false];
+      return state.iuranByMonth[monthKey][kk];
+    }
+
+    function toggleIuranMinggu(kk, weekIdx) {
+      if (!state.isAdmin) return;
+      const monthKey = document.getElementById('filter-iuran-bulan').value;
+      const weeks = getMonthWeeks(monthKey, kk);
+      weeks[weekIdx] = !weeks[weekIdx];
+      saveState();
       renderAll();
-      showToast("Masukan/keluhan terkirim.");
     }
 
-    function toggleWargaDetail(kk) {
-      if (expandedWargaKK.has(kk)) {
-        expandedWargaKK.delete(kk);
-      } else {
-        expandedWargaKK.add(kk);
+    function toggleTelur(kk) {
+      if (!state.isAdmin) return;
+      state.telurByKK[kk] = !state.telurByKK[kk];
+      saveState();
+      renderAll();
+    }
+
+    function copyDana() {
+      const text = document.getElementById('dana-nomor').textContent.trim();
+      navigator.clipboard?.writeText(text);
+      showToast('Nomor DANA disalin.');
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function renderKPI() {
+      const totalJiwa = state.warga.length;
+      const kkList = getKKList();
+      const totalKK = kkList.length;
+
+      const rtStats = ['RT 01', 'RT 02'].map(rt => {
+        const jiwa = state.warga.filter(w => w.rt === rt).length;
+        const kk = kkList.filter(k => k.rt === rt).length;
+        return { rt, jiwa, kk };
+      });
+
+      document.getElementById('kpi-total-warga').textContent = totalJiwa;
+      document.getElementById('kpi-total-kk').textContent = ${totalKK} Kartu Keluarga;
+      document.getElementById('kpi-rincian-rt').innerHTML = rtStats.map(s => `
+        <div class="bg-slate-50 rounded-xl px-2.5 py-2">
+          <p class="font-bold text-slate-700">${s.rt}</p>
+          <p class="text-slate-500">${s.jiwa} Jiwa • ${s.kk} KK</p>
+        </div>
+      `).join('');
+
+      const monthKey = document.getElementById('filter-iuran-bulan').value;
+      let totalKas = 0;
+      kkList.forEach(k => {
+        const weeks = getMonthWeeks(monthKey, k.kk);
+        totalKas += weeks.filter(Boolean).length * TARIF_MINGGU;
+      });
+      document.getElementById('kpi-kas-iuran').textContent = formatRupiah(totalKas);
+      document.getElementById('kpi-kas-bulan').textContent = Periode ${monthKey};
+
+      const sudahTelur = kkList.filter(k => !!state.telurByKK[k.kk]).length;
+      const sisaTelur = Math.max(0, totalKK - sudahTelur);
+      document.getElementById('kpi-telur-sudah').textContent = sudahTelur;
+      document.getElementById('kpi-telur-sisa').textContent = ${sisaTelur} KK belum mengambil;
+
+      if (chartRT) {
+        chartRT.data.datasets[0].data = rtStats.map(s => s.jiwa);
+        chartRT.update();
       }
-      renderWarga();
     }
 
     function renderWarga() {
-      const wargaTbody = document.getElementById("warga-tbody");
-      if (!wargaTbody) return;
-
-      const q = (document.getElementById("filter-warga-search")?.value || "").toLowerCase();
-      const filtered = state.warga.filter((w) => {
-        const matchRT = selectedWargaRT === "semua" || w.rtRw.includes(selectedWargaRT);
-        const matchText =
-          w.nama.toLowerCase().includes(q) ||
-          w.kk.includes(q) ||
-          (w.anggota || []).some((a) => a.nama.toLowerCase().includes(q));
-        return matchRT && matchText;
+      const q = (document.getElementById('search-warga').value || '').toLowerCase();
+      const rt = document.getElementById('filter-rt-warga').value;
+      const filtered = state.warga.filter(w => {
+        const matchRT = rt === 'ALL' || w.rt === rt;
+        const matchQ = !q || w.nama.toLowerCase().includes(q) || w.kk.includes(q);
+        return matchRT && matchQ;
       });
 
-      if (!filtered.length) {
-        wargaTbody.innerHTML = <tr><td colspan="4" class="py-6 text-slate-400 text-center">Data tidak ditemukan.</td></tr>;
-        return;
-      }
-
-      wargaTbody.innerHTML = filtered.map((w) => {
-        const hasAnggota = (w.anggota || []).length > 0;
-        const isExpanded = expandedWargaKK.has(w.kk);
-        const anggotaRowsHtml = isExpanded
-          ? (w.anggota || []).map((a, idx) => `
-            <tr class="bg-indigo-50/30 border-t border-indigo-100/60">
-              <td class="py-2.5 px-5 whitespace-nowrap">
-                <div class="flex items-start gap-2" style="padding-left: ${(idx + 1) * 18 + 20}px">
-                  <span class="text-indigo-400 font-bold leading-none mt-0.5">└</span>
-                  <div>
-                    <p class="text-xs font-bold text-slate-700 leading-tight">${a.nama}</p>
-                    <p class="text-[10px] font-medium text-slate-500">${a.peran}</p>
-                  </div>
-                </div>
-              </td>
-              <td class="py-3.5 px-5 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">${w.kk}</td>
-              <td class="py-3.5 px-5 text-xs sm:text-sm text-slate-600 whitespace-nowrap">${a.tglLahir || "-"}</td>
-              <td class="py-3.5 px-5 whitespace-nowrap">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                  ${w.rtRw}
-                </span>
-              </td>
-            </tr>
-          `).join("")
-          : "";
-
-        return `
-        <tr onclick="toggleWargaDetail('${w.kk}')" class="hover:bg-indigo-50/60 transition align-middle ${hasAnggota ? "cursor-pointer" : ""}">
-          <td class="py-3.5 px-5 whitespace-nowrap">
-            <div class="flex items-center gap-2">
-              ${hasAnggota
-                ? <span class="w-5 h-5 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold transition-transform ${isExpanded ? "rotate-90" : ""}">▸</span>
-                : <span class="w-5 h-5 inline-block"></span>}
-              <span class="font-extrabold text-slate-800">${w.nama}</span>
-            </div>
-          </td>
-          <td class="py-3.5 px-5 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">${w.kk}</td>
-          <td class="py-3.5 px-5 text-xs sm:text-sm text-slate-600 whitespace-nowrap">${w.tglLahir || "-"}</td>
-          <td class="py-3.5 px-5 whitespace-nowrap">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              ${w.rtRw}
-            </span>
-          </td>
+      document.getElementById('th-aksi-warga').classList.toggle('hidden', !state.isAdmin);
+      document.getElementById('tbody-warga').innerHTML = filtered.map(w => `
+        <tr>
+          <td class="px-4 py-3 font-semibold">${w.nama}</td>
+          <td class="px-4 py-3 text-slate-600">${w.kk}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">${w.rt}</span></td>
+          <td class="px-4 py-3">${w.status}</td>
+          <td class="px-4 py-3 text-slate-600">${w.kerja}</td>
+          ${state.isAdmin ? <td class="px-4 py-3 text-right"><button onclick="deleteWarga(${w.id})" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button></td> : ''}
         </tr>
-        ${anggotaRowsHtml}`;
-      }).join("");
+      `).join('');
     }
 
     function renderIuran() {
-      const tbody = document.getElementById("iuran-tbody");
-      const thAksi = document.getElementById("th-iuran-aksi");
-      if (!tbody) return;
-      if (thAksi) thAksi.classList.toggle("hidden", !isAdmin);
+      const monthKey = document.getElementById('filter-iuran-bulan').value;
+      const statusFilter = document.getElementById('filter-iuran-status').value;
+      const kkList = getKKList();
+      let totalBulan = 0;
 
-      const q = (document.getElementById("filter-iuran-nama")?.value || "").toLowerCase();
-      const statusFilter = document.getElementById("filter-iuran-status")?.value || "semua";
-      const bulanDefault = getBulanAktifKalender();
-      const bulan = document.getElementById("filter-iuran-bulan")?.value || bulanDefault;
-
-      const filtered = state.iuran.filter((item) => {
-        const matchText = item.nama.toLowerCase().includes(q) || item.kk.includes(q);
-        const mingguData = getMingguDataByBulan(item, bulan);
-        const itemStatus = mingguData.filter(Boolean).length === 4 ? "lunas" : "belum";
-        const matchStatus = statusFilter === "semua" || itemStatus === statusFilter;
-        return matchText && matchStatus;
+      const rows = kkList.filter(k => {
+        const weeks = getMonthWeeks(monthKey, k.kk);
+        const isLunas = weeks.every(Boolean);
+        if (statusFilter === 'LUNAS') return isLunas;
+        if (statusFilter === 'BELUM') return !isLunas;
+        return true;
       });
 
-      if (!filtered.length) {
-        const colSpan = isAdmin ? 9 : 8;
-        tbody.innerHTML = <tr><td colspan="${colSpan}" class="py-6 text-slate-400 text-center">Data tidak ditemukan.</td></tr>;
-        return;
-      }
+      kkList.forEach(k => {
+        const weeks = getMonthWeeks(monthKey, k.kk);
+        totalBulan += weeks.filter(Boolean).length * TARIF_MINGGU;
+      });
 
-      tbody.innerHTML = filtered.map((item) => {
-        const warga = state.warga.find((w) => w.kk === item.kk);
-        const rtRw = warga ? warga.rtRw : "-";
-        const mingguData = getMingguDataByBulan(item, bulan);
-        const jmlBayar = mingguData.filter(Boolean).length;
-        const totalNominal = jmlBayar * 5000;
-        const isLunas = jmlBayar === 4;
-
-        const mingguCells = mingguData.map((sudah, idx) => `
-          <td class="py-3.5 px-4 text-center whitespace-nowrap">
-            <button type="button" onclick="toggleIuranMinggu('${item.kk}', ${idx})"
-              class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs font-extrabold transition ${sudah ? "bg-emerald-500 text-white shadow-sm" : "bg-slate-100 text-slate-400 hover:bg-slate-200"}">
-              ${sudah ? "✓" : "–"}
-            </button>
-          </td>
-        `).join("");
-
-        const aksiCell = isAdmin ? `
-          <td class="py-3.5 px-4 text-center whitespace-nowrap">
-            <button type="button" onclick="hapusIuran('${item.kk}')"
-              title="Hapus data kas iuran"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              Hapus
-            </button>
-          </td>
-        ` : "";
-
+      document.getElementById('ringkasan-iuran').textContent = Total ${monthKey}: ${formatRupiah(totalBulan)};
+      document.getElementById('tbody-iuran').innerHTML = rows.map(k => {
+        const weeks = getMonthWeeks(monthKey, k.kk);
+        const totalKK = weeks.filter(Boolean).length * TARIF_MINGGU;
         return `
-          <tr class="hover:bg-emerald-50/40 transition align-middle">
-            <td class="py-3.5 px-5 font-extrabold text-slate-800 whitespace-nowrap">${item.nama}</td>
-            <td class="py-3.5 px-5 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                ${rtRw}
-              </span>
-            </td>
-            ${mingguCells}
-            <td class="py-3.5 px-5 font-bold text-slate-700 whitespace-nowrap">${formatRupiah(totalNominal)}</td>
-            <td class="py-3.5 px-5 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${isLunas ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
-                ${isLunas ? "Lunas" : "Belum Lunas"}
-              </span>
-            </td>
-            ${aksiCell}
+          <tr>
+            <td class="px-4 py-3"><div class="font-semibold">${k.kepala}</div><div class="text-xs text-slate-500">${k.kk}</div></td>
+            <td class="px-4 py-3">${k.rt}</td>
+            ${weeks.map((paid, idx) => `
+              <td class="px-4 py-3 text-center">
+                <button onclick="toggleIuranMinggu('${k.kk}', ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold ${paid ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}">
+                  ${paid ? '✓' : '-'}
+                </button>
+              </td>
+            `).join('')}
+            <td class="px-4 py-3 text-right font-bold text-slate-800">${formatRupiah(totalKK)}</td>
           </tr>
         `;
-      }).join("");
-      if (typeof lucide !== "undefined") lucide.createIcons();
-    }
-
-    function formatTanggalIndo(isoDate) {
-      if (!isoDate || !isoDate.includes("-")) return isoDate || "-";
-      const [yyyy, mm, dd] = isoDate.split("-");
-      return ${dd}-${mm}-${yyyy};
-    }
-
-    function renderSelectArsipTelur() {
-      const sel = document.getElementById("select-telur-tanggal");
-      const inputTgl = document.getElementById("input-telur-tanggal");
-      const labelAktif = document.getElementById("label-telur-tanggal-aktif");
-      const chipsEl = document.getElementById("telur-tanggal-chips");
-
-      if (!state.arsipTelur) state.arsipTelur = [];
-
-      // Pastikan input tanggal kalender selalu menampilkan tanggal aktif yang tersimpan
-      if (inputTgl && state.telurTanggalAktif) {
-        inputTgl.value = state.telurTanggalAktif;
-      }
-
-      // Render chip ringkas untuk setiap tanggal yang sudah tersimpan
-      if (chipsEl) {
-        if (!state.arsipTelur.length) {
-          chipsEl.innerHTML = "";
-        } else {
-          chipsEl.innerHTML = state.arsipTelur
-            .map((a) => {
-              const aktif = a.tanggal === state.telurTanggalAktif;
-              const jmlDiterima = (a.data || []).filter((t) => t.diambil).length;
-              const total = (a.data || []).length;
-              return `
-                <button type="button" onclick="pilihArsipTelur('${a.tanggal}')"
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${aktif
-                    ? "bg-amber-500 text-white border-amber-500 shadow-sm"
-                    : "bg-white text-slate-600 border-slate-200 hover:border-amber-300 hover:bg-amber-50"}">
-                  ${formatTanggalIndo(a.tanggal)} (${jmlDiterima}/${total})
-                </button>
-              `;
-            })
-            .join("");
-        }
-      }
-
-      if (!sel) return;
-
-      if (labelAktif) {
-        labelAktif.textContent = state.telurTanggalAktif
-          ? formatTanggalIndo(state.telurTanggalAktif)
-          : "Belum disetel";
-      }
-      if (!state.arsipTelur.length) {
-        sel.innerHTML = <option value="">Belum ada tanggal tersimpan</option>;
-        return;
-      }
-
-      sel.innerHTML = state.arsipTelur
-        .map((a) => {
-          const jmlDiterima = (a.data || []).filter((t) => t.diambil).length;
-          const total = (a.data || []).length;
-          return <option value="${a.tanggal}" ${a.tanggal === state.telurTanggalAktif ? "selected" : ""}>${formatTanggalIndo(a.tanggal)} (${jmlDiterima}/${total} diterima)</option>;
-        })
-        .join("");
-
-      if (inputTgl && state.telurTanggalAktif) {
-        inputTgl.value = state.telurTanggalAktif;
-      }
-    }
-
-    // Saat tanggal di input kalender diganti, otomatis muat data jika tanggal itu sudah tersimpan
-    function gantiTanggalKalenderTelur(tanggal) {
-      if (!tanggal) return;
-      const arsip = state.arsipTelur.find((a) => a.tanggal === tanggal);
-      if (arsip) {
-        pilihArsipTelur(tanggal);
-      }
-    }
-
-    function pilihArsipTelur(tanggal) {
-      const arsip = state.arsipTelur.find((a) => a.tanggal === tanggal);
-      if (!arsip) return;
-      state.telurTanggalAktif = tanggal;
-      state.telur = arsip.data.map((item) => ({ ...item }));
-      const inputTgl = document.getElementById("input-telur-tanggal");
-      if (inputTgl) inputTgl.value = tanggal;
-      saveTelurToStorage();
-      renderAll();
-    }
-
-    function simpanTanggalTelur() {
-      if (!isAdmin) {
-        showToast("Login sebagai Admin untuk menyetel tanggal.");
-        return;
-      }
-      const inputTgl = document.getElementById("input-telur-tanggal");
-      const tanggalBaru = inputTgl ? inputTgl.value : "";
-      if (!tanggalBaru) {
-        showToast("Pilih tanggal terlebih dahulu.");
-        return;
-      }
-      const snapshot = state.telur.map((item) => ({ ...item }));
-      const arsipTujuan = state.arsipTelur.find((a) => a.tanggal === tanggalBaru);
-
-      // Pastikan data pada tanggal sebelumnya tetap tersimpan
-      sinkronArsipTelurAktif();
-
-      if (arsipTujuan) {
-        // Jika tanggal sudah ada, perbarui datanya
-        arsipTujuan.data = snapshot;
-        if (!arsipTujuan.createdAt) arsipTujuan.createdAt = Date.now();
-      } else {
-        // Simpan sebagai arsip tanggal baru tanpa menghapus tanggal lama
-        state.arsipTelur.unshift({ tanggal: tanggalBaru, createdAt: Date.now(), data: snapshot });
-      }
-
-      state.telurTanggalAktif = tanggalBaru;
-      saveTelurToStorage();
-      renderSelectArsipTelur();
-      showToast(Tanggal ${formatTanggalIndo(tanggalBaru)} & data penerimanya berhasil disimpan.);
-    }
-
-    function buatBaruTanggalTelur() {
-      if (!isAdmin) {
-        showToast("Login sebagai Admin untuk membuat tanggal baru.");
-        return;
-      }
-      // Pastikan data tanggal aktif sebelumnya tetap aman tersimpan
-      sinkronArsipTelurAktif();
-
-      const inputTgl = document.getElementById("input-telur-tanggal");
-      const today = new Date().toISOString().split("T")[0];
-      const tanggal = (inputTgl && inputTgl.value && inputTgl.value !== state.telurTanggalAktif)
-        ? inputTgl.value
-        : today;
-
-      const freshData = state.telur.map((item) => ({ nama: item.nama, diambil: false }));
-      const existing = state.arsipTelur.find((a) => a.tanggal === tanggal);
-      if (existing) {
-        existing.data = freshData.map((item) => ({ ...item }));
-        existing.createdAt = Date.now();
-      } else {
-        state.arsipTelur.unshift({ tanggal, createdAt: Date.now(), data: freshData.map((item) => ({ ...item })) });
-      }
-      state.telurTanggalAktif = tanggal;
-      state.telur = freshData;
-      if (inputTgl) inputTgl.value = tanggal;
-      saveTelurToStorage();
-      renderAll();
-      showToast(Daftar baru untuk tanggal ${formatTanggalIndo(tanggal)} siap digunakan.);
-    }
-
-    function isTelurHangus(arsip) {
-      if (!arsip) return false;
-      const batas24Jam = 24 * 60 * 60 * 1000;
-      if (arsip.createdAt) {
-        return Date.now() - Number(arsip.createdAt) >= batas24Jam;
-      }
-      // Fallback jika createdAt tidak ada: bandingkan dengan akhir tanggal pembagian
-      if (arsip.tanggal) {
-        const waktuTanggal = new Date(arsip.tanggal + "T00:00:00").getTime();
-        if (!Number.isNaN(waktuTanggal)) {
-          return Date.now() - waktuTanggal >= batas24Jam;
-        }
-      }
-      return false;
-    }
-
-    function sinkronArsipTelurAktif() {
-      if (!state.telurTanggalAktif) return;
-      const existing = state.arsipTelur.find((a) => a.tanggal === state.telurTanggalAktif);
-      if (existing) {
-        existing.data = state.telur.map((item) => ({ ...item }));
-      }
-      saveTelurToStorage();
-    }
-
-    function openTelurModal() {
-      if (!isAdmin) {
-        showToast("Login sebagai Admin untuk menambah warga ke Bantuan Telur.");
-        return;
-      }
-      const modal = document.getElementById("telur-modal");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
-    }
-
-    function closeTelurModal() {
-      const modal = document.getElementById("telur-modal");
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
-
-    function handleTambahTelur(e) {
-      e.preventDefault();
-      const nama = document.getElementById("input-telur-nama").value.trim();
-      const rtRw = document.getElementById("input-telur-rtrw").value.trim();
-      if (!nama) return;
-      if (!state.warga.some((w) => w.nama.toLowerCase() === nama.toLowerCase())) {
-        state.warga.push({ nama, kk: "-", rtRw, anggota: [] });
-      }
-      if (!state.iuran.some((i) => i.nama.toLowerCase() === nama.toLowerCase())) {
-        const bulanVal = document.getElementById("filter-iuran-bulan")?.value || getBulanAktifKalender();
-        state.iuran.push({
-          nama,
-          kk: "-",
-          minggu: [false, false, false, false],
-          mingguPerBulan: { [bulanVal]: [false, false, false, false] },
-          nominal: 0,
-          status: "belum"
-        });
-      }
-      state.telur.push({ nama, diambil: false });
-      sinkronArsipTelurAktif();
-      e.target.reset();
-      closeTelurModal();
-      renderAll();
-      showToast(${nama} berhasil ditambahkan ke Bantuan Telur.);
-    }
-
-    function hapusTelur(idx) {
-      if (!isAdmin) return;
-      if (!state.telur[idx]) return;
-      const nama = state.telur[idx].nama;
-      state.telur.splice(idx, 1);
-      sinkronArsipTelurAktif();
-      renderAll();
-      showToast(Data bantuan telur untuk ${nama} berhasil dihapus.);
-    }
-
-    function toggleTelurStatus(idx) {
-      if (!isAdmin) {
-        showToast("Login sebagai Admin untuk mengubah status bantuan telur.");
-        return;
-      }
-      if (!state.telur[idx]) return;
-      state.telur[idx].diambil = !state.telur[idx].diambil;
-      sinkronArsipTelurAktif();
-      renderAll();
-      showToast(Status bantuan telur untuk ${state.telur[idx].nama} diperbarui.);
+      }).join('');
     }
 
     function renderTelur() {
-      renderSelectArsipTelur();
-      const tbody = document.getElementById("telur-list");
-      const thTelurAksi = document.getElementById("th-telur-aksi");
-      if (!tbody) return;
-      if (thTelurAksi) thTelurAksi.classList.toggle("
+      const statusFilter = document.getElementById('filter-telur-status').value;
+      const kkList = getKKList().filter(k => {
+        const done = !!state.telurByKK[k.kk];
+        if (statusFilter === 'SUDAH') return done;
+        if (statusFilter === 'BELUM') return !done;
+        return true;
+      });
+
+      document.getElementById('tbody-telur').innerHTML = kkList.map(k => {
+        const done = !!state.telurByKK[k.kk];
+        return `
+          <tr>
+            <td class="px-4 py-3 font-semibold">${k.kepala}</td>
+            <td class="px-4 py-3 text-slate-600">${k.kk}</td>
+            <td class="px-4 py-3">${k.rt}</td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="toggleTelur('${k.kk}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${done ? 'Sudah Diambil' : 'Belum Diambil'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      document.getElementById('admin-btn-label').textContent = state.isAdmin ? 'Keluar Admin' : 'Admin';
+      document.getElementById('btn-edit-pengumuman').classList.toggle('hidden', !state.isAdmin);
+      document.getElementById('btn-tambah-warga').classList.toggle('hidden', !state.isAdmin);
+      document.getElementById('pengumuman-text').textContent = state.pengumuman;
+      renderKPI();
+      renderWarga();
+      renderIuran();
+      renderTelur();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const ym = ${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')};
+      document.getElementById('filter-iuran-bulan').value = ym;
+
+      const ctx = document.getElementById('chart-rt');
+      if (ctx && window.Chart) {
+        chartRT = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['RT 01', 'RT 02'],
+            datasets: [{
+              label: 'Jumlah Jiwa',
+              data: [0, 0],
+              backgroundColor: ['#4f46e5', '#0ea5e9'],
+              borderRadius: 10
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+      }
+
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
