@@ -142,14 +142,24 @@
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-wrap gap-3 items-center justify-between">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div>
-          <h3 class="font-bold text-slate-800">Daftar Kas Iuran</h3>
+          <h3 class="font-bold text-slate-800">Daftar Kas Iuran Mingguan</h3>
           <p class="text-xs text-slate-500">Total terkumpul: <span id="iuranTotalTab" class="font-bold text-emerald-600">Rp 0</span></p>
         </div>
-        <button id="btnTambahIuran" onclick="openModalIuran()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i> Catat Iuran
-        </button>
+        <div class="flex gap-2">
+          <select id="filterMingguIuran" onchange="renderIuran()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50">
+            <option value="">Semua Minggu</option>
+            <option value="Minggu ke-1">Minggu ke-1</option>
+            <option value="Minggu ke-2">Minggu ke-2</option>
+            <option value="Minggu ke-3">Minggu ke-3</option>
+            <option value="Minggu ke-4">Minggu ke-4</option>
+            <option value="Minggu ke-5">Minggu ke-5</option>
+          </select>
+          <button id="btnTambahIuran" onclick="openModalIuran()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+            <i data-lucide="plus" class="w-4 h-4"></i> Catat Iuran
+          </button>
+        </div>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -158,6 +168,7 @@
             <thead>
               <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <th class="px-4 py-3 whitespace-nowrap">Nama / KK</th>
+                <th class="px-4 py-3 whitespace-nowrap">Minggu</th>
                 <th class="px-4 py-3 whitespace-nowrap">Tanggal</th>
                 <th class="px-4 py-3 whitespace-nowrap">Nominal</th>
                 <th id="thAksiIuran" class="px-4 py-3 whitespace-nowrap text-right hidden">Aksi</th>
@@ -285,9 +296,16 @@
   <!-- MODAL TAMBAH IURAN -->
   <div id="modalIuran" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
-      <h3 class="text-lg font-extrabold text-slate-800 mb-4">Catat Kas Iuran</h3>
+      <h3 class="text-lg font-extrabold text-slate-800 mb-4">Catat Kas Iuran Mingguan</h3>
       <form onsubmit="saveIuran(event)" class="space-y-3">
         <input id="iNama" type="text" required placeholder="Nama Warga / KK" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+        <select id="iMinggu" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white">
+          <option value="Minggu ke-1">Minggu ke-1</option>
+          <option value="Minggu ke-2">Minggu ke-2</option>
+          <option value="Minggu ke-3">Minggu ke-3</option>
+          <option value="Minggu ke-4">Minggu ke-4</option>
+          <option value="Minggu ke-5">Minggu ke-5</option>
+        </select>
         <input id="iTanggal" type="date" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
         <input id="iNominal" type="number" required placeholder="Nominal (Rp)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
         <div class="flex gap-2 pt-2">
@@ -297,7 +315,6 @@
       </form>
     </div>
   </div>
-
   <!-- MODAL TAMBAH ANGGOTA TELUR -->
   <div id="modalTelur" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
@@ -520,6 +537,7 @@
       e.preventDefault();
       const item = {
         nama: document.getElementById('iNama').value.trim(),
+        minggu: document.getElementById('iMinggu').value,
         tanggal: document.getElementById('iTanggal').value,
         nominal: Number(document.getElementById('iNominal').value) || 0
       };
@@ -664,24 +682,30 @@
       }).join('');
     };
 
-    function renderIuran() {
+    window.renderIuran = function() {
+      const fMinggu = document.getElementById('filterMingguIuran')?.value || '';
+      const filtered = state.iuran.filter(i => !fMinggu || i.minggu === fMinggu);
       const tbody = document.getElementById('tbodyIuran');
-      const total = state.iuran.reduce((s, i) => s + Number(i.nominal || 0), 0);
-      document.getElementById('statIuran').textContent = 'Rp ' + total.toLocaleString('id-ID');
-      document.getElementById('iuranTotalTab').textContent = 'Rp ' + total.toLocaleString('id-ID');
-      if (!state.iuran.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada data kas iuran.</td></tr>`;
+
+      const totalSemua = state.iuran.reduce((s, i) => s + Number(i.nominal || 0), 0);
+      const totalFilter = filtered.reduce((s, i) => s + Number(i.nominal || 0), 0);
+      document.getElementById('statIuran').textContent = 'Rp ' + totalSemua.toLocaleString('id-ID');
+      document.getElementById('iuranTotalTab').textContent = 'Rp ' + totalFilter.toLocaleString('id-ID');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data kas iuran.</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.iuran.map(i => `
+      tbody.innerHTML = filtered.map(i => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${esc(i.nama)}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap">${esc(i.minggu || 'Minggu ke-1')}</span></td>
           <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(i.tanggal)}</td>
           <td class="px-4 py-3 font-bold text-emerald-600 whitespace-nowrap">Rp ${Number(i.nominal || 0).toLocaleString('id-ID')}</td>
           ${state.isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap"><button onclick="deleteIuran('${esc(i.id)}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button></td>` : ''}
         </tr>
       `).join('');
-    }
+    };
 
     function renderKeluhan() {
       document.getElementById('keluhanCount').textContent = `${state.keluhan.length} pesan`;
