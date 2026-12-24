@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SI JARO | Kampung Karehkel RT 01/02 RW 09 Desa Kertajaya</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -23,7 +21,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Header -->
   <header class="hero-gradient text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -48,9 +45,7 @@
     </div>
   </header>
 
-  <!-- Konten Utama -->
   <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-    <!-- Banner Selamat Datang -->
     <section class="hero-gradient rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden text-center">
       <div class="max-w-2xl mx-auto space-y-2">
         <p class="text-sm uppercase tracking-wider text-blue-100 font-semibold">Selamat Datang di</p>
@@ -73,7 +68,6 @@
       </div>
     </section>
 
-    <!-- Menu Navigasi Utama -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <button data-tab="home" onclick="switchTab('home')" class="nav-btn bg-indigo-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-md ring-4 ring-indigo-200 flex items-center justify-center gap-2 transition">
         <i data-lucide="layout-grid" class="w-4 h-4"></i> Beranda
@@ -92,7 +86,6 @@
       </button>
     </section>
 
-    <!-- TAB 1: BERANDA -->
     <section id="tab-home" class="tab-panel active space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
@@ -143,11 +136,10 @@
       </div>
     </section>
 
-    <!-- TAB 2: KEPENDUDUKAN -->
     <section id="tab-warga" class="tab-panel space-y-4">
       <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
-          <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama, NIK, atau No. KK..." class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+          <input id="search-warga" oninput="renderWarga()" type="text" placeholder="Cari nama atau No. KK..." class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
           <select id="filter-rt-warga" onchange="renderWarga()" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm w-full sm:w-auto bg-white focus:outline-none focus:ring-2 focus:ring-indigo-200">
             <option value="ALL">Semua RT</option>
             <option value="RT 01">RT 01</option>
@@ -176,12 +168,11 @@
       </div>
     </section>
 
-    <!-- TAB 3: KAS IURAN -->
     <section id="tab-iuran" class="tab-panel space-y-4">
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <label class="text-xs font-semibold text-slate-600">Bulan:</label>
-          <input id="filter-iuran-bulan" type="month" onchange="renderIuran()" class="border rounded-xl px-3 py-2 text-sm" />
+          <input id="filter-iuran-bulan" type="month" onchange="renderAll()" class="border rounded-xl px-3 py-2 text-sm" />
           <select id="filter-iuran-status" onchange="renderIuran()" class="border rounded-xl px-3 py-2 text-sm">
             <option value="ALL">Semua Status</option>
             <option value="LUNAS">Lunas (4 Minggu)</option>
@@ -208,7 +199,6 @@
         </table>
       </div>
 
-      <!-- Transfer Kas Iuran -->
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-bold text-slate-800">Transfer Kas Iuran</h3>
@@ -225,7 +215,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: PEMBAGIAN TELUR -->
     <section id="tab-telur" class="tab-panel space-y-4">
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -254,7 +243,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: KELUHAN & MASUKAN -->
     <section id="tab-keluhan" class="tab-panel space-y-4">
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
         <h3 class="font-bold text-slate-800 text-lg">Kirim Keluhan atau Masukan</h3>
@@ -280,7 +268,6 @@
     </section>
   </main>
 
-  <!-- Modal Login Admin -->
   <div id="modal-login" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4">
       <h3 class="font-bold text-lg text-slate-900">Login Admin SI JARO</h3>
@@ -295,7 +282,6 @@
     </div>
   </div>
 
-  <!-- Modal Tambah Warga -->
   <div id="modal-warga" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
       <h3 class="font-bold text-lg text-slate-900">Tambah Data Warga</h3>
@@ -320,7 +306,6 @@
     </div>
   </div>
 
-  <!-- Toast Notifikasi -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-2xl shadow-lg hidden z-50"></div>
 
   <script>
@@ -351,11 +336,28 @@
       return JSON.parse(JSON.stringify(defaultState));
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
-        return Object.assign(cloneDefault(), JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        return {
+          ...cloneDefault(),
+          ...parsed,
+          warga: Array.isArray(parsed.warga) ? parsed.warga : cloneDefault().warga,
+          iuranByMonth: parsed.iuranByMonth && typeof parsed.iuranByMonth === 'object' ? parsed.iuranByMonth : {},
+          telurByKK: parsed.telurByKK && typeof parsed.telurByKK === 'object' ? parsed.telurByKK : {},
+          keluhan: Array.isArray(parsed.keluhan) ? parsed.keluhan : cloneDefault().keluhan
+        };
       } catch (e) {
         return cloneDefault();
       }
@@ -368,6 +370,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.warn('Gagal menyimpan state:', e);
+        showToast('Gagal menyimpan ke penyimpanan lokal.');
       }
     }
 
@@ -380,9 +383,26 @@
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    async function copyDana() {
+      const nomor = document.getElementById('dana-nomor')?.textContent?.trim() || '';
+      if (!nomor) return;
+      try {
+        await navigator.clipboard.writeText(nomor);
+        showToast(`Nomor DANA ${nomor} disalin.`);
+      } catch {
+        const tmp = document.createElement('textarea');
+        tmp.value = nomor;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+        showToast(`Nomor DANA ${nomor} disalin.`);
+      }
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById(tab-${tabName});
+      const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.add('active');
 
       const tabStyles = {
@@ -435,6 +455,7 @@
         state.isAdmin = true;
         saveState();
         closeModal('modal-login');
+        e.target.reset();
         showToast('Login Admin berhasil.');
         renderAll();
       } else {
@@ -512,13 +533,16 @@
     }
 
     function getMonthWeeks(monthKey, kk) {
-      if (!state.iuranByMonth[monthKey]) state.iuranByMonth[monthKey] = {};
-      if (!state.iuranByMonth[monthKey][kk]) state.iuranByMonth[monthKey][kk] = [false, false, false, false];
-      return state.iuranByMonth[monthKey][kk];
+      const key = monthKey || 'default';
+      if (!state.iuranByMonth[key]) state.iuranByMonth[key] = {};
+      if (!Array.isArray(state.iuranByMonth[key][kk])) {
+        state.iuranByMonth[key][kk] = [false, false, false, false];
+      }
+      return state.iuranByMonth[key][kk];
     }
 
     function toggleIuranMinggu(kk, weekIdx) {
-      if (!state.isAdmin) return;
+      if (!state.isAdmin) return showToast('Hanya Admin yang dapat mengubah status iuran.');
       const monthKey = document.getElementById('filter-iuran-bulan').value;
       const weeks = getMonthWeeks(monthKey, kk);
       weeks[weekIdx] = !weeks[weekIdx];
@@ -527,7 +551,7 @@
     }
 
     function toggleTelur(kk) {
-      if (!state.isAdmin) return;
+      if (!state.isAdmin) return showToast('Hanya Admin yang dapat mengubah status telur.');
       state.telurByKK[kk] = !state.telurByKK[kk];
       saveState();
       renderAll();
@@ -539,9 +563,8 @@
       const pesan = document.getElementById('k-pesan').value.trim();
       if (!nama || !pesan) return;
 
-      if (!Array.isArray(state.keluhan)) state.keluhan = [];
       const now = new Date();
-      const tanggal = ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()};
+      const tanggal = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
       state.keluhan.unshift({
         id: Date.now(),
         nama,
@@ -556,7 +579,7 @@
 
     function deleteKeluhan(id) {
       if (!state.isAdmin) return;
-      state.keluhan = (state.keluhan || []).filter(k => k.id !== id);
+      state.keluhan = state.keluhan.filter(k => k.id !== id);
       saveState();
       showToast('Pesan dihapus.');
       renderKeluhan();
@@ -578,10 +601,10 @@
       });
 
       document.getElementById('kpi-total-warga').textContent = totalJiwa;
-      document.getElementById('kpi-total-kk').textContent = ${totalKK} Kartu Keluarga;
+      document.getElementById('kpi-total-kk').textContent = `${totalKK} Kartu Keluarga`;
       document.getElementById('kpi-rincian-rt').innerHTML = rtStats.map(s => `
         <div class="bg-slate-50 rounded-xl px-2.5 py-2">
-          <p class="font-bold text-slate-700">${s.rt}</p>
+          <p class="font-bold text-slate-700">${escapeHtml(s.rt)}</p>
           <p class="text-slate-500">${s.jiwa} Jiwa • ${s.kk} KK</p>
         </div>
       `).join('');
@@ -593,34 +616,34 @@
         totalKas += weeks.filter(Boolean).length * TARIF_MINGGU;
       });
       document.getElementById('kpi-kas-iuran').textContent = formatRupiah(totalKas);
-      document.getElementById('kpi-kas-bulan').textContent = Periode ${monthKey};
+      document.getElementById('kpi-kas-bulan').textContent = `Periode ${monthKey || '-'}`;
 
       const sudahTelur = kkList.filter(k => !!state.telurByKK[k.kk]).length;
       const sisaTelur = Math.max(0, totalKK - sudahTelur);
       document.getElementById('kpi-telur-sudah').textContent = sudahTelur;
-      document.getElementById('kpi-telur-sisa').textContent = ${sisaTelur} KK belum mengambil;
+      document.getElementById('kpi-telur-sisa').textContent = `${sisaTelur} KK belum mengambil`;
     }
 
     function renderWarga() {
-      const q = (document.getElementById('search-warga').value || '').toLowerCase();
+      const q = (document.getElementById('search-warga').value || '').toLowerCase().trim();
       const rt = document.getElementById('filter-rt-warga').value;
       const filtered = state.warga.filter(w => {
         const matchRT = rt === 'ALL' || w.rt === rt;
-        const matchQ = !q || w.nama.toLowerCase().includes(q) || w.kk.includes(q);
+        const matchQ = !q || w.nama.toLowerCase().includes(q) || String(w.kk).toLowerCase().includes(q);
         return matchRT && matchQ;
       });
 
       document.getElementById('th-aksi-warga').classList.toggle('hidden', !state.isAdmin);
       document.getElementById('tbody-warga').innerHTML = filtered.map(w => `
         <tr class="hover:bg-slate-50/80 transition">
-          <td class="px-4 py-3 font-semibold whitespace-nowrap text-slate-900">${w.nama}</td>
-          <td class="px-4 py-3 text-slate-600 whitespace-nowrap font-mono text-xs">${w.kk}</td>
+          <td class="px-4 py-3 font-semibold whitespace-nowrap text-slate-900">${escapeHtml(w.nama)}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap font-mono text-xs">${escapeHtml(w.kk)}</td>
           <td class="px-4 py-3 text-center whitespace-nowrap">
-            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 whitespace-nowrap">${w.rt}</span>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 whitespace-nowrap">${escapeHtml(w.rt)}</span>
           </td>
-          <td class="px-4 py-3 whitespace-nowrap text-slate-700">${w.status}</td>
-          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${w.kerja}</td>
-          ${state.isAdmin ? <td class="px-4 py-3 text-right whitespace-nowrap"><button onclick="deleteWarga(${w.id})" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button></td> : ''}
+          <td class="px-4 py-3 whitespace-nowrap text-slate-700">${escapeHtml(w.status)}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(w.kerja)}</td>
+          ${state.isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap"><button onclick="deleteWarga(${Number(w.id)})" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button></td>` : ''}
         </tr>
       `).join('');
     }
@@ -644,17 +667,17 @@
         totalBulan += weeks.filter(Boolean).length * TARIF_MINGGU;
       });
 
-      document.getElementById('ringkasan-iuran').textContent = Total ${monthKey}: ${formatRupiah(totalBulan)};
+      document.getElementById('ringkasan-iuran').textContent = `Total ${monthKey || '-'}: ${formatRupiah(totalBulan)}`;
       document.getElementById('tbody-iuran').innerHTML = rows.map(k => {
         const weeks = getMonthWeeks(monthKey, k.kk);
         const totalKK = weeks.filter(Boolean).length * TARIF_MINGGU;
         return `
           <tr>
-            <td class="px-4 py-3"><div class="font-semibold">${k.kepala}</div><div class="text-xs text-slate-500">${k.kk}</div></td>
-            <td class="px-4 py-3">${k.rt}</td>
+            <td class="px-4 py-3"><div class="font-semibold">${escapeHtml(k.kepala)}</div><div class="text-xs text-slate-500">${escapeHtml(k.kk)}</div></td>
+            <td class="px-4 py-3">${escapeHtml(k.rt)}</td>
             ${weeks.map((paid, idx) => `
               <td class="px-4 py-3 text-center">
-                <button onclick="toggleIuranMinggu('${k.kk}', ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold ${paid ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}">
+                <button onclick="toggleIuranMinggu('${escapeHtml(k.kk)}', ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold ${paid ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}">
                   ${paid ? '✓' : '-'}
                 </button>
               </td>
@@ -678,11 +701,11 @@
         const done = !!state.telurByKK[k.kk];
         return `
           <tr>
-            <td class="px-4 py-3 font-semibold">${k.kepala}</td>
-            <td class="px-4 py-3 text-slate-600">${k.kk}</td>
-            <td class="px-4 py-3">${k.rt}</td>
+            <td class="px-4 py-3 font-semibold">${escapeHtml(k.kepala)}</td>
+            <td class="px-4 py-3 text-slate-600">${escapeHtml(k.kk)}</td>
+            <td class="px-4 py-3">${escapeHtml(k.rt)}</td>
             <td class="px-4 py-3 text-center">
-              <button onclick="toggleTelur('${k.kk}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              <button onclick="toggleTelur('${escapeHtml(k.kk)}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                 ${done ? 'Sudah Diambil' : 'Belum Diambil'}
               </button>
             </td>
@@ -697,10 +720,10 @@
       if (!listEl || !countEl) return;
 
       const items = Array.isArray(state.keluhan) ? state.keluhan : [];
-      countEl.textContent = ${items.length} pesan;
+      countEl.textContent = `${items.length} pesan`;
 
       if (items.length === 0) {
-        listEl.innerHTML = <p class="text-sm text-slate-400 text-center py-6">Belum ada keluhan atau masukan.</p>;
+        listEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada keluhan atau masukan.</p>`;
         return;
       }
 
@@ -708,12 +731,12 @@
         <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-sm text-slate-800">${item.nama}</span>
-              <span class="text-[11px] text-slate-400">${item.tanggal || ''}</span>
+              <span class="font-bold text-sm text-slate-800">${escapeHtml(item.nama)}</span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(item.tanggal || '')}</span>
             </div>
-            ${state.isAdmin ? <button onclick="deleteKeluhan(${item.id})" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button> : ''}
+            ${state.isAdmin ? `<button onclick="deleteKeluhan(${Number(item.id)})" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>` : ''}
           </div>
-          <p class="text-sm text-slate-700 leading-relaxed">${item.pesan}</p>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(item.pesan)}</p>
         </div>
       `).join('');
     }
@@ -735,8 +758,22 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
         const now = new Date();
-        const ym = ${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')};
+        const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         document.getElementById('filter-iuran-bulan').value = ym;
+
+        ['modal-login', 'modal-warga'].forEach(id => {
+          const el = document.getElementById(id);
+          el?.addEventListener('click', (e) => {
+            if (e.target === el) closeModal(id);
+          });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('modal-login');
+            closeModal('modal-warga');
+          }
+        });
 
         renderAll();
       } catch (err) {
