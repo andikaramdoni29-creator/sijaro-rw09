@@ -41,7 +41,7 @@
   <!-- MAIN CONTENT -->
   <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
 
-    <!-- BANNER SELAMAT DATANG (RATA TENGAH) -->
+    <!-- BANNER SELAMAT DATANG -->
     <section class="bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 rounded-2xl p-6 text-white text-center shadow-lg">
       <p class="text-xs font-semibold uppercase tracking-widest text-blue-100 mb-1">Selamat Datang di</p>
       <h2 class="text-3xl font-extrabold tracking-tight mb-1">SI JARO</h2>
@@ -55,7 +55,7 @@
       </div>
     </section>
 
-    <!-- NAVIGASI MENU UTAMA (BERWARNA & KELUHAN MEMANJANG PENUH) -->
+    <!-- NAVIGASI MENU UTAMA -->
     <nav class="grid grid-cols-2 md:grid-cols-4 gap-3">
       <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn p-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm border transition">
         <i data-lucide="layout-grid" class="w-4 h-4"></i> Beranda
@@ -130,7 +130,18 @@
       </div>
     </div>
 
-<!-- FILTER BULAN, STATUS & TOTAL -->
+    <!-- TAB: KAS IURAN (MINGGUAN M1 - M4) -->
+    <div id="tab-iuran" class="tab-content hidden space-y-4">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-500 text-white rounded-2xl p-5 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Transfer Iuran via DANA</p>
+          <p class="text-2xl font-extrabold tracking-wide mt-0.5">081511834118</p>
+        </div>
+        <button onclick="copyDana()" class="bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm px-4 py-2 rounded-xl shadow inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="copy" class="w-4 h-4"></i> Salin Nomor
+        </button>
+      </div>
+
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
@@ -150,7 +161,6 @@
         </div>
       </div>
 
-      <!-- TABEL M1 - M4 & TOTAL -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -168,6 +178,7 @@
           </table>
         </div>
       </div>
+    </div>
 
     <!-- TAB: PEMBAGIAN TELUR -->
     <div id="tab-telur" class="tab-content hidden space-y-4">
@@ -222,7 +233,6 @@
         </form>
       </div>
 
-      <!-- DAFTAR KELUHAN (HANYA ADMIN) -->
       <div id="adminKeluhanBox" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold text-slate-800">Daftar Keluhan & Masukan</h3>
@@ -282,28 +292,6 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH IURAN -->
-  <div id="modalIuran" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
-      <h3 class="text-lg font-extrabold text-slate-800 mb-4">Catat Kas Iuran Mingguan</h3>
-      <form onsubmit="saveIuran(event)" class="space-y-3">
-        <input id="iNama" type="text" required placeholder="Nama Warga / KK" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-        <select id="iMinggu" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white">
-          <option value="Minggu ke-1">Minggu ke-1</option>
-          <option value="Minggu ke-2">Minggu ke-2</option>
-          <option value="Minggu ke-3">Minggu ke-3</option>
-          <option value="Minggu ke-4">Minggu ke-4</option>
-          <option value="Minggu ke-5">Minggu ke-5</option>
-        </select>
-        <input id="iTanggal" type="date" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-        <input id="iNominal" type="number" required placeholder="Nominal (Rp)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalIuran')" class="flex-1 bg-slate-100 text-slate-700 font-semibold text-sm py-2.5 rounded-xl">Batal</button>
-          <button type="submit" class="flex-1 bg-emerald-600 text-white font-semibold text-sm py-2.5 rounded-xl">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
   <!-- MODAL TAMBAH ANGGOTA TELUR -->
   <div id="modalTelur" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
@@ -340,6 +328,7 @@
       measurementId: "G-QP23G1W95H"
     };
 
+    const NOMINAL_PER_MINGGU = 5000;
     let db = null;
     let useCloud = false;
 
@@ -371,6 +360,14 @@
       localStorage.setItem('sijaro_keluhan', JSON.stringify(state.keluhan));
     }
 
+    function safeRenderAll() {
+      try {
+        renderAll();
+      } catch (err) {
+        console.error('Render error:', err);
+      }
+    }
+
     // INIT FIREBASE
     try {
       const app = initializeApp(firebaseConfig);
@@ -378,22 +375,14 @@
       useCloud = true;
 
       onSnapshot(doc(db, 'pengaturan', 'utama'), (snap) => {
-        try {
-          if (snap.exists() && snap.data().pengumuman) {
-            state.pengumuman = snap.data().pengumuman;
-            saveLocal();
-            renderAll();
-          }
-          setStatus('Online (Firebase)', 'bg-emerald-300');
-        } catch (err) {
-          console.error('Render error di pengaturan:', err);
-          setStatus('Online (Firebase)', 'bg-emerald-300');
+        if (snap.exists() && snap.data().pengumuman) {
+          state.pengumuman = snap.data().pengumuman;
+          saveLocal();
         }
-      }, () => {
-        useCloud = false;
-        setStatus('Mode Lokal', 'bg-amber-300');
-      });
-      }, () => {
+        setStatus('Online (Firebase)', 'bg-emerald-300');
+        safeRenderAll();
+      }, (err) => {
+        console.error('Firestore pengaturan error:', err);
         useCloud = false;
         setStatus('Mode Lokal', 'bg-amber-300');
       });
@@ -401,25 +390,25 @@
       onSnapshot(collection(db, 'warga'), (snap) => {
         state.warga = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocal();
-        renderAll();
+        safeRenderAll();
       });
 
       onSnapshot(collection(db, 'iuran'), (snap) => {
         state.iuran = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocal();
-        renderAll();
+        safeRenderAll();
       });
 
       onSnapshot(collection(db, 'bantuan_telur'), (snap) => {
         state.telur = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocal();
-        renderAll();
+        safeRenderAll();
       });
 
       onSnapshot(collection(db, 'keluhan'), (snap) => {
         state.keluhan = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocal();
-        renderAll();
+        safeRenderAll();
       });
     } catch (e) {
       useCloud = false;
@@ -438,10 +427,11 @@
     window.switchTab = function(tab) {
       state.activeTab = tab;
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab)?.classList.remove('hidden');
 
       Object.keys(tabColors).forEach(k => {
         const btn = document.getElementById('nav-' + k);
+        if (!btn) return;
         const span = k === 'keluhan' ? 'col-span-2 md:col-span-4 ' : '';
         btn.className = `nav-btn ${span}p-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm border transition ${k === tab ? tabColors[k].active : tabColors[k].idle}`;
       });
@@ -452,10 +442,10 @@
       if (state.isAdmin) {
         state.isAdmin = false;
         localStorage.removeItem('sijaro_admin');
-        renderAll();
+        safeRenderAll();
       } else {
-        document.getElementById('loginErr').classList.add('hidden');
-        document.getElementById('modalLogin').classList.remove('hidden');
+        document.getElementById('loginErr')?.classList.add('hidden');
+        document.getElementById('modalLogin')?.classList.remove('hidden');
       }
     };
 
@@ -469,14 +459,14 @@
         closeModal('modalLogin');
         document.getElementById('loginUser').value = '';
         document.getElementById('loginPass').value = '';
-        renderAll();
+        safeRenderAll();
       } else {
-        document.getElementById('loginErr').classList.remove('hidden');
+        document.getElementById('loginErr')?.classList.remove('hidden');
       }
     };
 
     window.closeModal = function(id) {
-      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id)?.classList.add('hidden');
     };
 
     // PENGUMUMAN
@@ -485,14 +475,14 @@
       if (baru === null || !baru.trim()) return;
       state.pengumuman = baru.trim();
       saveLocal();
-      renderAll();
+      safeRenderAll();
       if (useCloud && db) {
         await setDoc(doc(db, 'pengaturan', 'utama'), { pengumuman: state.pengumuman }, { merge: true });
       }
     };
 
     // WARGA
-    window.openModalWarga = () => document.getElementById('modalWarga').classList.remove('hidden');
+    window.openModalWarga = () => document.getElementById('modalWarga')?.classList.remove('hidden');
     window.saveWarga = async function(e) {
       e.preventDefault();
       const item = {
@@ -507,7 +497,7 @@
       } else {
         state.warga.push({ id: String(Date.now()), ...item });
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
       e.target.reset();
       closeModal('modalWarga');
@@ -518,48 +508,125 @@
       else {
         state.warga = state.warga.filter(w => w.id !== id);
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
     };
 
-    // IURAN
+    // IURAN MINGGUAN M1 - M4
     window.copyDana = function() {
       navigator.clipboard?.writeText('081511834118');
       alert('Nomor DANA 081511834118 berhasil disalin!');
     };
-    window.openModalIuran = () => {
-      document.getElementById('iTanggal').value = new Date().toISOString().split('T')[0];
-      document.getElementById('modalIuran').classList.remove('hidden');
-    };
-    window.saveIuran = async function(e) {
-      e.preventDefault();
-      const item = {
-        nama: document.getElementById('iNama').value.trim(),
-        minggu: document.getElementById('iMinggu').value,
-        tanggal: document.getElementById('iTanggal').value,
-        nominal: Number(document.getElementById('iNominal').value) || 0
-      };
-      if (useCloud && db) await addDoc(collection(db, 'iuran'), item);
-      else {
-        state.iuran.push({ id: String(Date.now()), ...item });
-        saveLocal();
-        renderAll();
-      }
-      e.target.reset();
-      closeModal('modalIuran');
-    };
-    window.deleteIuran = async function(id) {
-      if (!confirm('Hapus catatan iuran ini?')) return;
-      if (useCloud && db) await deleteDoc(doc(db, 'iuran', id));
-      else {
-        state.iuran = state.iuran.filter(i => i.id !== id);
-        saveLocal();
-        renderAll();
+
+    window.toggleIuranMinggu = async function(nama, bulan, mingguKey) {
+      if (!state.isAdmin) return;
+      const existing = state.iuran.find(i =>
+        i.nama === nama &&
+        (i.bulan || (i.tanggal || '').slice(0, 7)) === bulan &&
+        (i.minggu === mingguKey ||
+          (mingguKey === 'M1' && i.minggu === 'Minggu ke-1') ||
+          (mingguKey === 'M2' && i.minggu === 'Minggu ke-2') ||
+          (mingguKey === 'M3' && i.minggu === 'Minggu ke-3') ||
+          (mingguKey === 'M4' && i.minggu === 'Minggu ke-4'))
+      );
+
+      if (existing) {
+        if (useCloud && db) await deleteDoc(doc(db, 'iuran', existing.id));
+        else {
+          state.iuran = state.iuran.filter(i => i.id !== existing.id);
+          saveLocal();
+          safeRenderAll();
+        }
+      } else {
+        const item = {
+          nama,
+          bulan,
+          minggu: mingguKey,
+          tanggal: new Date().toISOString().split('T')[0],
+          nominal: NOMINAL_PER_MINGGU
+        };
+        if (useCloud && db) await addDoc(collection(db, 'iuran'), item);
+        else {
+          state.iuran.push({ id: String(Date.now()), ...item });
+          saveLocal();
+          safeRenderAll();
+        }
       }
     };
 
+    window.renderIuran = function() {
+      const bulan = document.getElementById('iuranBulan')?.value || new Date().toISOString().slice(0, 7);
+      const statusFilter = document.getElementById('filterStatusIuran')?.value || '';
+      const labelEl = document.getElementById('iuranLabelBulan');
+      if (labelEl) labelEl.textContent = bulan;
+
+      const daftarNama = Array.from(new Set([
+        ...state.warga.filter(w => w.status === 'Kepala Keluarga').map(w => w.nama),
+        ...state.iuran.map(i => i.nama)
+      ].filter(Boolean)));
+
+      const iuranBulanIni = state.iuran.filter(i => (i.bulan || (i.tanggal || '').slice(0, 7)) === bulan);
+
+      const rows = daftarNama.map(nama => {
+        const bayar = { M1: 0, M2: 0, M3: 0, M4: 0 };
+        iuranBulanIni.filter(i => i.nama === nama).forEach(i => {
+          const m = i.minggu === 'Minggu ke-1' ? 'M1'
+                  : i.minggu === 'Minggu ke-2' ? 'M2'
+                  : i.minggu === 'Minggu ke-3' ? 'M3'
+                  : i.minggu === 'Minggu ke-4' ? 'M4'
+                  : (['M1', 'M2', 'M3', 'M4'].includes(i.minggu) ? i.minggu : null);
+          if (m) bayar[m] = Number(i.nominal || 0);
+        });
+
+        const totalBaris = bayar.M1 + bayar.M2 + bayar.M3 + bayar.M4;
+        const jmlMinggu = ['M1', 'M2', 'M3', 'M4'].filter(k => bayar[k] > 0).length;
+        return { nama, bayar, totalBaris, jmlMinggu };
+      }).filter(r => {
+        if (statusFilter === 'lunas') return r.jmlMinggu === 4;
+        if (statusFilter === 'belum') return r.jmlMinggu < 4;
+        return true;
+      });
+
+      const totalBulan = iuranBulanIni.reduce((s, i) => s + Number(i.nominal || 0), 0);
+      const statIuran = document.getElementById('statIuran');
+      const totalTab = document.getElementById('iuranTotalTab');
+      if (statIuran) statIuran.textContent = 'Rp ' + totalBulan.toLocaleString('id-ID');
+      if (totalTab) totalTab.textContent = 'Rp ' + totalBulan.toLocaleString('id-ID');
+
+      const tbody = document.getElementById('tbodyIuran');
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga / iuran pada bulan ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const kotak = ['M1', 'M2', 'M3', 'M4'].map(k => {
+          const sudah = r.bayar[k] > 0;
+          const cls = sudah
+            ? 'bg-emerald-500 text-white border-emerald-500'
+            : 'bg-slate-100 text-slate-400 border-slate-200';
+          return `
+            <td class="px-3 py-3 text-center">
+              <button onclick="toggleIuranMinggu('${esc(r.nama)}', '${esc(bulan)}', '${k}')"
+                class="w-9 h-9 rounded-xl border font-bold text-sm inline-flex items-center justify-center transition ${cls} ${state.isAdmin ? 'cursor-pointer hover:opacity-85' : 'cursor-default'}">
+                ${sudah ? '✓' : '-'}
+              </button>
+            </td>`;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${esc(r.nama)}</td>
+            ${kotak}
+            <td class="px-4 py-3 text-right font-extrabold text-slate-800 whitespace-nowrap">Rp ${r.totalBaris.toLocaleString('id-ID')}</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
     // TELUR
-    window.openModalTelur = () => document.getElementById('modalTelur').classList.remove('hidden');
+    window.openModalTelur = () => document.getElementById('modalTelur')?.classList.remove('hidden');
     window.saveTelur = async function(e) {
       e.preventDefault();
       const item = {
@@ -572,7 +639,7 @@
       else {
         state.telur.push({ id: String(Date.now()), ...item });
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
       e.target.reset();
       closeModal('modalTelur');
@@ -586,7 +653,7 @@
       else {
         target.status = next;
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
     };
     window.deleteTelur = async function(id) {
@@ -595,7 +662,7 @@
       else {
         state.telur = state.telur.filter(t => t.id !== id);
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
     };
 
@@ -612,7 +679,7 @@
       else {
         state.keluhan.unshift({ id: String(Date.now()), ...item });
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
       e.target.reset();
       alert('Terima kasih! Pesan Anda sudah terkirim.');
@@ -623,20 +690,21 @@
       else {
         state.keluhan = state.keluhan.filter(k => k.id !== id);
         saveLocal();
-        renderAll();
+        safeRenderAll();
       }
     };
 
-    // RENDER FUNCTIONS
+    // RENDER WARGA & TELUR & KELUHAN
     window.renderWarga = function() {
-      const q = (document.getElementById('searchWarga').value || '').toLowerCase();
-      const rt = document.getElementById('filterRTWarga').value;
+      const q = (document.getElementById('searchWarga')?.value || '').toLowerCase();
+      const rt = document.getElementById('filterRTWarga')?.value || '';
       const filtered = state.warga.filter(w => {
         const matchQ = !q || (w.nama || '').toLowerCase().includes(q) || (w.kk || '').toLowerCase().includes(q);
         const matchRT = !rt || w.rt === rt;
         return matchQ && matchRT;
       });
       const tbody = document.getElementById('tbodyWarga');
+      if (!tbody) return;
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
         return;
@@ -654,18 +722,17 @@
     };
 
     window.renderTelur = function() {
-      const f = document.getElementById('filterTelur').value;
+      const f = document.getElementById('filterTelur')?.value || '';
       const filtered = state.telur.filter(t => !f || t.status === f);
       const tbody = document.getElementById('tbodyTelur');
+      if (!tbody) return;
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data pembagian telur.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(t => {
         const done = t.status === 'Sudah Diambil';
-        const badge = done
-          ? 'bg-emerald-100 text-emerald-700'
-          : 'bg-amber-100 text-amber-700';
+        const badge = done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${esc(t.nama)}</td>
@@ -680,34 +747,11 @@
       }).join('');
     };
 
-    window.renderIuran = function() {
-      const fMinggu = document.getElementById('filterMingguIuran')?.value || '';
-      const filtered = state.iuran.filter(i => !fMinggu || i.minggu === fMinggu);
-      const tbody = document.getElementById('tbodyIuran');
-
-      const totalSemua = state.iuran.reduce((s, i) => s + Number(i.nominal || 0), 0);
-      const totalFilter = filtered.reduce((s, i) => s + Number(i.nominal || 0), 0);
-      document.getElementById('statIuran').textContent = 'Rp ' + totalSemua.toLocaleString('id-ID');
-      document.getElementById('iuranTotalTab').textContent = 'Rp ' + totalFilter.toLocaleString('id-ID');
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data kas iuran.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = filtered.map(i => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${esc(i.nama)}</td>
-          <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap">${esc(i.minggu || 'Minggu ke-1')}</span></td>
-          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(i.tanggal)}</td>
-          <td class="px-4 py-3 font-bold text-emerald-600 whitespace-nowrap">Rp ${Number(i.nominal || 0).toLocaleString('id-ID')}</td>
-          ${state.isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap"><button onclick="deleteIuran('${esc(i.id)}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button></td>` : ''}
-        </tr>
-      `).join('');
-    };
-
     function renderKeluhan() {
-      document.getElementById('keluhanCount').textContent = `${state.keluhan.length} pesan`;
+      const countEl = document.getElementById('keluhanCount');
       const list = document.getElementById('listKeluhan');
+      if (countEl) countEl.textContent = `${state.keluhan.length} pesan`;
+      if (!list) return;
       if (!state.keluhan.length) {
         list.innerHTML = `<p class="text-sm text-slate-400">Belum ada keluhan masuk.</p>`;
         return;
@@ -730,12 +774,10 @@
       document.getElementById('pengumumanText').textContent = state.pengumuman;
       document.getElementById('adminBtnText').textContent = state.isAdmin ? 'Keluar Admin' : 'Admin';
 
-      // Show/Hide admin elements
-  ['editPengumumanBtn', 'btnTambahWarga', 'thAksiWarga', 'btnTambahTelur', 'thAksiTelur', 'adminKeluhanBox'].forEach(id => {
-  document.getElementById(id)?.classList.toggle('hidden', !state.isAdmin);
-});
+      ['editPengumumanBtn', 'btnTambahWarga', 'thAksiWarga', 'btnTambahTelur', 'thAksiTelur', 'adminKeluhanBox'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !state.isAdmin);
+      });
 
-      // Stats
       document.getElementById('statWarga').textContent = state.warga.length;
       const kkSet = new Set(state.warga.map(w => w.kk).filter(Boolean));
       document.getElementById('statKK').textContent = `${kkSet.size} Kartu Keluarga`;
@@ -751,7 +793,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    renderAll();
+    safeRenderAll();
   </script>
 </body>
 </html>
