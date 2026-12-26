@@ -130,55 +130,44 @@
       </div>
     </div>
 
-    <!-- TAB: KAS IURAN -->
-    <div id="tab-iuran" class="tab-content hidden space-y-4">
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-500 text-white rounded-2xl p-5 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Transfer Iuran via DANA</p>
-          <p class="text-2xl font-extrabold tracking-wide mt-0.5">081511834118</p>
-        </div>
-        <button onclick="copyDana()" class="bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm px-4 py-2 rounded-xl shadow inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="copy" class="w-4 h-4"></i> Salin Nomor
-        </button>
-      </div>
+<!-- FILTER BULAN, STATUS & TOTAL -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label for="iuranBulan" class="text-sm font-medium text-slate-600">Bulan:</label>
+            <input id="iuranBulan" type="month" value="2026-12" onchange="renderIuran()" class="border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div>
-          <h3 class="font-bold text-slate-800">Daftar Kas Iuran Mingguan</h3>
-          <p class="text-xs text-slate-500">Total terkumpul: <span id="iuranTotalTab" class="font-bold text-emerald-600">Rp 0</span></p>
-        </div>
-        <div class="flex gap-2">
-          <select id="filterMingguIuran" onchange="renderIuran()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50">
-            <option value="">Semua Minggu</option>
-            <option value="Minggu ke-1">Minggu ke-1</option>
-            <option value="Minggu ke-2">Minggu ke-2</option>
-            <option value="Minggu ke-3">Minggu ke-3</option>
-            <option value="Minggu ke-4">Minggu ke-4</option>
-            <option value="Minggu ke-5">Minggu ke-5</option>
+          <select id="filterStatusIuran" onchange="renderIuran()" class="border border-amber-400 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="">Semua Status</option>
+            <option value="lunas">Lunas (4/4)</option>
+            <option value="belum">Belum Lunas</option>
           </select>
-          <button id="btnTambahIuran" onclick="openModalIuran()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap">
-            <i data-lucide="plus" class="w-4 h-4"></i> Catat Iuran
-          </button>
+
+          <div class="bg-emerald-50 text-emerald-700 font-bold text-sm px-4 py-2 rounded-xl whitespace-nowrap">
+            Total <span id="iuranLabelBulan">2026-12</span>: <span id="iuranTotalTab">Rp 0</span>
+          </div>
         </div>
       </div>
 
+      <!-- TABEL M1 - M4 & TOTAL -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <th class="px-4 py-3 whitespace-nowrap">Nama / KK</th>
-                <th class="px-4 py-3 whitespace-nowrap">Minggu</th>
-                <th class="px-4 py-3 whitespace-nowrap">Tanggal</th>
-                <th class="px-4 py-3 whitespace-nowrap">Nominal</th>
-                <th id="thAksiIuran" class="px-4 py-3 whitespace-nowrap text-right hidden">Aksi</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">M1</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">M2</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">M3</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">M4</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">TOTAL</th>
               </tr>
             </thead>
             <tbody id="tbodyIuran" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
-    </div>
 
     <!-- TAB: PEMBAGIAN TELUR -->
     <div id="tab-telur" class="tab-content hidden space-y-4">
