@@ -731,9 +731,9 @@
       document.getElementById('adminBtnText').textContent = state.isAdmin ? 'Keluar Admin' : 'Admin';
 
       // Show/Hide admin elements
-      ['editPengumumanBtn', 'btnTambahWarga', 'thAksiWarga', 'btnTambahIuran', 'thAksiIuran', 'btnTambahTelur', 'thAksiTelur', 'adminKeluhanBox'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', !state.isAdmin);
-      });
+  ['editPengumumanBtn', 'btnTambahWarga', 'thAksiWarga', 'btnTambahTelur', 'thAksiTelur', 'adminKeluhanBox'].forEach(id => {
+  document.getElementById(id)?.classList.toggle('hidden', !state.isAdmin);
+});
 
       // Stats
       document.getElementById('statWarga').textContent = state.warga.length;
