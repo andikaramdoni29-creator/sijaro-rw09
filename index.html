@@ -378,12 +378,21 @@
       useCloud = true;
 
       onSnapshot(doc(db, 'pengaturan', 'utama'), (snap) => {
-        if (snap.exists() && snap.data().pengumuman) {
-          state.pengumuman = snap.data().pengumuman;
-          saveLocal();
-          renderAll();
+        try {
+          if (snap.exists() && snap.data().pengumuman) {
+            state.pengumuman = snap.data().pengumuman;
+            saveLocal();
+            renderAll();
+          }
+          setStatus('Online (Firebase)', 'bg-emerald-300');
+        } catch (err) {
+          console.error('Render error di pengaturan:', err);
+          setStatus('Online (Firebase)', 'bg-emerald-300');
         }
-        setStatus('Online (Firebase)', 'bg-emerald-300');
+      }, () => {
+        useCloud = false;
+        setStatus('Mode Lokal', 'bg-amber-300');
+      });
       }, () => {
         useCloud = false;
         setStatus('Mode Lokal', 'bg-amber-300');
