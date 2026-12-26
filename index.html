@@ -6,6 +6,7 @@
   <title>SI JARO - RW 09</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #f4f6fb; }
@@ -93,6 +94,19 @@
           <p id="statTelurSub" class="text-xs text-slate-400 mt-1">0 KK belum mengambil</p>
         </div>
       </div>
+
+      <!-- DISTRIBUSI USIA WARGA (TERSINKRON) -->
+      <div class="rounded-3xl p-1 bg-gradient-to-br from-violet-400 via-indigo-400 to-cyan-300 shadow-sm">
+        <div class="bg-gradient-to-b from-[#f5f3ff] to-[#eef2ff] rounded-[22px] p-6 sm:p-8">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-5">Distribusi Usia Warga</h3>
+
+          <div class="max-w-[260px] sm:max-w-[290px] mx-auto aspect-square relative">
+            <canvas id="chartUsiaWarga"></canvas>
+          </div>
+
+          <div id="legendUsiaWarga" class="mt-6 max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm sm:text-base text-slate-700 font-medium"></div>
+        </div>
+      </div>
     </div>
 
     <!-- TAB: KEPENDUDUKAN -->
@@ -120,6 +134,7 @@
                 <th class="px-4 py-3 whitespace-nowrap">No. KK</th>
                 <th class="px-4 py-3 whitespace-nowrap">RT</th>
                 <th class="px-4 py-3 whitespace-nowrap">Status Keluarga</th>
+                <th class="px-4 py-3 whitespace-nowrap">Usia</th>
                 <th class="px-4 py-3 whitespace-nowrap">Pekerjaan</th>
                 <th id="thAksiWarga" class="px-4 py-3 whitespace-nowrap text-right hidden">Aksi</th>
               </tr>
@@ -283,6 +298,7 @@
           <option value="Anak">Anak</option>
           <option value="Lainnya">Lainnya</option>
         </select>
+        <input id="wUsia" type="number" min="0" max="120" placeholder="Usia (tahun, opsional)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
         <input id="wPekerjaan" type="text" placeholder="Pekerjaan" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeModal('modalWarga')" class="flex-1 bg-slate-100 text-slate-700 font-semibold text-sm py-2.5 rounded-xl">Batal</button>
@@ -331,6 +347,7 @@
     const NOMINAL_PER_MINGGU = 5000;
     let db = null;
     let useCloud = false;
+    let chartUsiaInstance = null;
 
     const state = {
       isAdmin: localStorage.getItem('sijaro_admin') === '1',
@@ -485,11 +502,13 @@
     window.openModalWarga = () => document.getElementById('modalWarga')?.classList.remove('hidden');
     window.saveWarga = async function(e) {
       e.preventDefault();
+      const usiaVal = document.getElementById('wUsia')?.value;
       const item = {
         nama: document.getElementById('wNama').value.trim(),
         kk: document.getElementById('wKK').value.trim(),
         rt: document.getElementById('wRT').value,
         status: document.getElementById('wStatus').value,
+        usia: usiaVal === '' || usiaVal === undefined ? null : Number(usiaVal),
         pekerjaan: document.getElementById('wPekerjaan').value.trim() || '-'
       };
       if (useCloud && db) {
@@ -694,6 +713,94 @@
       }
     };
 
+    // DISTRIBUSI USIA WARGA
+    function getKategoriUsia(w) {
+      const rawUsia = Number(w.usia);
+      if (!Number.isNaN(rawUsia) && w.usia !== '' && w.usia !== undefined && w.usia !== null) {
+        if (rawUsia <= 5) return 'balita';
+        if (rawUsia <= 11) return 'anak';
+        if (rawUsia <= 17) return 'remaja';
+        if (rawUsia <= 59) return 'dewasa';
+        return 'lansia';
+      }
+      const kat = String(w.kategoriUsia || '').toLowerCase();
+      if (['balita', 'anak', 'remaja', 'dewasa', 'lansia'].includes(kat)) return kat;
+      return 'dewasa';
+    }
+
+    function renderDistribusiUsia() {
+      const counts = { balita: 0, anak: 0, remaja: 0, dewasa: 0, lansia: 0 };
+      state.warga.forEach(w => {
+        counts[getKategoriUsia(w)] += 1;
+      });
+
+      const items = [
+        { key: 'balita', label: 'Balita (0-5 th)', color: '#f59e0b', value: counts.balita },
+        { key: 'anak', label: 'Anak (6-11 th)', color: '#06b6d4', value: counts.anak },
+        { key: 'remaja', label: 'Remaja (12-17 th)', color: '#8b5cf6', value: counts.remaja },
+        { key: 'dewasa', label: 'Dewasa (18-59 th)', color: '#4f46e5', value: counts.dewasa },
+        { key: 'lansia', label: 'Lansia (60+ th)', color: '#f43f5e', value: counts.lansia }
+      ];
+
+      const legendEl = document.getElementById('legendUsiaWarga');
+      if (legendEl) {
+        legendEl.innerHTML = items.map((it, idx) => {
+          const isLastOdd = idx === items.length - 1 && items.length % 2 === 1;
+          return `
+            <div class="${isLastOdd ? 'sm:col-span-2 sm:justify-self-center sm:w-[calc(50%-0.32rem)]' : ''} flex items-center justify-between gap-3 bg-white/80 border border-indigo-100/80 rounded-xl px-3.5 py-2 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-[4px] shrink-0 ring-1 ring-black/10" style="background:${it.color}"></span>
+                <span class="truncate">${it.label}</span>
+              </div>
+              <strong class="tabular-nums text-slate-900 shrink-0">${it.value}</strong>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const canvas = document.getElementById('chartUsiaWarga');
+      if (!canvas || !window.Chart) return;
+
+      const total = items.reduce((s, it) => s + it.value, 0);
+      const dataValues = total > 0 ? items.map(it => it.value) : [0, 0, 0, 0, 0];
+
+      if (chartUsiaInstance) {
+        chartUsiaInstance.data.datasets[0].data = total > 0 ? dataValues : [1];
+        chartUsiaInstance.data.datasets[0].backgroundColor = total > 0 ? items.map(it => it.color) : ['#e2e8f0'];
+        chartUsiaInstance.update();
+        return;
+      }
+
+      chartUsiaInstance = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: items.map(it => it.label),
+          datasets: [{
+            data: total > 0 ? dataValues : [1],
+            backgroundColor: total > 0 ? items.map(it => it.color) : ['#e2e8f0'],
+            borderColor: '#f3f4ff',
+            borderWidth: 5,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          cutout: '56%',
+          animation: { duration: 250 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: total > 0,
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ${ctx.parsed} warga`
+              }
+            }
+          }
+        }
+      });
+    }
+
     // RENDER WARGA & TELUR & KELUHAN
     window.renderWarga = function() {
       const q = (document.getElementById('searchWarga')?.value || '').toLowerCase();
@@ -706,7 +813,7 @@
       const tbody = document.getElementById('tbodyWarga');
       if (!tbody) return;
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data warga.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(w => `
@@ -715,6 +822,7 @@
           <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(w.kk)}</td>
           <td class="px-4 py-3 whitespace-nowrap"><span class="bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap">RT ${esc(w.rt)}</span></td>
           <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(w.status)}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${w.usia !== null && w.usia !== undefined && w.usia !== '' ? esc(w.usia) + ' th' : '-'}</td>
           <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(w.pekerjaan || '-')}</td>
           ${state.isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap"><button onclick="deleteWarga('${esc(w.id)}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button></td>` : ''}
         </tr>
@@ -789,6 +897,7 @@
       renderIuran();
       renderTelur();
       renderKeluhan();
+      renderDistribusiUsia();
       window.switchTab(state.activeTab);
       if (window.lucide) lucide.createIcons();
     }
